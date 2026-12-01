@@ -11,6 +11,8 @@ import Confirm from "./pages/Confirm";
 import Details from "./pages/Details";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import AdminRoute from "./components/auth/AdminRoute";
 
 
 function App() {
@@ -29,6 +31,14 @@ function App() {
           <Route path="/pago" element={<Checkout />} />
           <Route path="/confirmacion" element={<Confirm />} />
           <Route path="/detalles" element={<Details />} />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <AdminRoute>
+                <Dashboard />
+              </AdminRoute>
+            }
+          />
         </Route>
 
       {/*sin header ni footer*/}  

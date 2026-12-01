@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./Navbar.css";
 
 import { useCartStore } from "../../../stores/cartStore";
+import { useAuthStore } from "../../../stores/authStore";
 import { showCart } from "../../../stores/uiStore";
 
 function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
@@ -10,6 +11,12 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
   const uniqueItemCount = useCartStore(state => state.items.length);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const role = useAuthStore((state) => state.role);
+  const logout = useAuthStore((state) => state.logout);
+
+  const displayLocation =
+    role?.toLowerCase() === "admin" ? "ADMIN" : location;
 
 
   const toggleMenu = () => {
@@ -27,6 +34,12 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
   const handleLoginClick = () => {
     closeMenu();
     navigate("/login");
+  };
+
+  const handleLogoutClick = () => {
+    logout();
+    closeMenu();
+    navigate("/");
   };
 
   return (
@@ -68,9 +81,9 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
         </div>
 
         {/* elemento: ubicación */}
-        <div className="navbar__location" title={location}>
+        <div className="navbar__location" title={displayLocation}>
           <i className="fa-solid fa-location-dot navbar__location-icon"></i>
-          <span className="navbar__location-text">{location}</span>
+          <span className="navbar__location-text">{displayLocation}</span>
         </div>
 
         {/* Botón de Carrito Desktop */}
@@ -84,15 +97,26 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
           <span className="navbar__cart-count">{uniqueItemCount}</span>
         </button>
 
-        {/* Botón de Login Desktop */}
-        <button 
-          type="button" 
-          className="navbar__login-btn"
-          onClick={handleLoginClick}
-        >
-          <i className="fa-solid fa-user-check"></i>
-          <span>Login</span>
-        </button>
+        {/* Botón de Login / Logout Desktop */}
+        {isAuthenticated ? (
+          <button
+            type="button"
+            className="navbar__login-btn"
+            onClick={handleLogoutClick}
+          >
+            <i className="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="navbar__login-btn"
+            onClick={handleLoginClick}
+          >
+            <i className="fa-solid fa-user-check"></i>
+            <span>Login</span>
+          </button>
+        )}
       </div>
 
       {/* -------------------------------------------------------------
@@ -116,11 +140,11 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
             <button
               type="button"
               className="navbar__dropdown-item"
-              title={location}
+              title={displayLocation}
               onClick={closeMenu}
             >
               <i className="fa-solid fa-location-dot navbar__dropdown-icon"></i>
-              <span className="navbar__dropdown-text">{location}</span>
+              <span className="navbar__dropdown-text">{displayLocation}</span>
             </button>
             
             {/* Botón de Carrito Mobile */}
@@ -133,15 +157,26 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
               <span className="navbar__dropdown-text">Ver carrito <div className="navbar__cart-count">{uniqueItemCount}</div></span>
             </button>
 
-            {/* Botón de Login Mobile */}
-            <button
-              type="button"
-              className="navbar__dropdown-item"
-              onClick={handleLoginClick}
-            >
-              <i className="fa-solid fa-user-check navbar__dropdown-icon"></i>
-              <span className="navbar__dropdown-text">Login</span>
-            </button>
+            {/* Botón de Login / Logout Mobile */}
+            {isAuthenticated ? (
+              <button
+                type="button"
+                className="navbar__dropdown-item"
+                onClick={handleLogoutClick}
+              >
+                <i className="fa-solid fa-right-from-bracket navbar__dropdown-icon"></i>
+                <span className="navbar__dropdown-text">Logout</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="navbar__dropdown-item"
+                onClick={handleLoginClick}
+              >
+                <i className="fa-solid fa-user-check navbar__dropdown-icon"></i>
+                <span className="navbar__dropdown-text">Login</span>
+              </button>
+            )}
           </div>
         </>
       )}
