@@ -50,3 +50,48 @@ export const getStats = async () => {
         pickupRate: Number(pickupRate.toFixed(2)),
     };
 };
+
+// Obtener los kg rescatados por día de la semana actual
+export const getWeeklyStats = async () => {
+
+    const weeklyStats = await prisma.$queryRaw`
+        WITH week AS (
+            SELECT DATE_TRUNC(
+                'week',
+                NOW() AT TIME ZONE 'America/Argentina/Buenos_Aires'
+            )::date AS week_start
+        ),
+
+        days AS (
+            SELECT week_start + i AS day
+            FROM week
+            CROSS JOIN generate_series(0, 6) AS i
+        )
+
+        SELECT
+            TO_CHAR(d.day, 'YYYY-MM-DD') AS "date",
+
+            COALESCE(
+                SUM(r.quantity * r.unit_weight_kg), 0
+            ) AS "totalKgRescued"
+
+        FROM days d
+
+        LEFT JOIN reservations r
+            ON (
+                r.picked_up_at AT TIME ZONE
+                'America/Argentina/Buenos_Aires'
+            )::date = d.day
+            AND r.status = 'RETIRADA'
+
+        GROUP BY d.day
+        ORDER BY d.day ASC;
+    `;
+
+    return weeklyStats.map((item) => ({
+        date: item.date,
+        totalKgRescued: Number(
+            Number(item.totalKgRescued).toFixed(3)
+        ),
+    }));
+};
