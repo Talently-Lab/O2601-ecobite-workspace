@@ -95,3 +95,45 @@ export const getWeeklyStats = async () => {
         ),
     }));
 };
+
+// Obtener el detalle de las reservas del dashboard
+export const getReservations = async (status = "RETIRADA") => {
+
+    const reservations = await prisma.$queryRaw`
+        SELECT
+            r.id,
+
+            TO_CHAR(
+                r.created_at AT TIME ZONE
+                'America/Argentina/Buenos_Aires',
+                'YYYY-MM-DD'
+            ) AS "date",
+
+            s.name AS "foodName",
+
+            r.quantity * r.unit_weight_kg AS "weightKg",
+
+            r.status::text AS "status"
+
+        FROM reservations r
+
+        INNER JOIN surpluses s
+            ON r.surplus_id = s.id
+
+        WHERE r.status::text = ${status}
+
+        ORDER BY r.created_at DESC, r.id DESC
+
+        LIMIT 100;
+    `;
+
+    return reservations.map((reservation) => ({
+        id: reservation.id,
+        date: reservation.date,
+        foodName: reservation.foodName,
+        weightKg: Number(
+            Number(reservation.weightKg).toFixed(3)
+        ),
+        status: reservation.status,
+    }));
+};

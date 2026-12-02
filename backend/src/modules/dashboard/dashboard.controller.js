@@ -1,4 +1,4 @@
-import { getStats, getWeeklyStats } from "./dashboard.service.js";
+import { getStats, getWeeklyStats, getReservations } from "./dashboard.service.js";
 import ResponseHelper from "../../utils/responseHelper.js";
 
 // Obtener estadísticas generales
@@ -42,6 +42,46 @@ export const weekly = async (req, res) => {
         return ResponseHelper.error(
             res,
             "Error al obtener las estadísticas semanales",
+            error
+        );
+    }
+};
+
+// Obtener el listado de reservas del dashboard
+export const reservations = async (req, res) => {
+
+    try {
+
+        const { status = "RETIRADA" } = req.query;
+
+        const validStatuses = [
+            "RESERVADA",
+            "RETIRADA",
+            "CANCELADA",
+            "NO_RETIRADA",
+        ];
+
+        // Validar el estado recibido
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Estado de reserva inválido",
+            });
+        }
+
+        const reservationsList = await getReservations(status);
+
+        return ResponseHelper.success(
+            res,
+            reservationsList,
+            "Reservas obtenidas correctamente"
+        );
+
+    } catch (error) {
+
+        return ResponseHelper.error(
+            res,
+            "Error al obtener las reservas",
             error
         );
     }
