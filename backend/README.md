@@ -65,6 +65,9 @@ El seed crea el administrador inicial y datos de prueba. Ejecutarlo solo cuando 
 | POST | `/api/surpluses` | ADMIN | Crear excedente |
 | POST | `/api/orders` | CLIENTE | Crear reserva |
 | PATCH | `/api/orders/:id/pickup` | ADMIN | Confirmar retiro |
+| GET | `/api/dashboard/stats` | ADMIN | Indicadores generales |
+| GET | `/api/dashboard/weekly` | ADMIN | Kg rescatados por día de la semana actual |
+| GET | `/api/dashboard/reservations` | ADMIN | Detalle de reservas por estado |
 
 ### Autenticación
 
@@ -141,6 +144,135 @@ Usar el ID de la reserva, no el del excedente.
 - `totalAmount = quantity × unitPrice`.
 - `kgRescued = quantity × unitWeightKg`. En una reserva pendiente representa comida reservada; para el impacto ambiental solo se contabilizan reservas `RETIRADA`.
 
+## Semana 6 — Dashboard y analítica
+
+Los tres endpoints son de solo lectura y requieren JWT válido de un usuario `ADMIN`. No requieren body. Se utilizan consultas de agregación de PostgreSQL mediante `prisma.$queryRaw`.
+
+### GET /api/dashboard/stats — Indicadores generales
+
+Respuesta `200 OK` de ejemplo con el seed demo y una base inicialmente sin reservas:
+
+```json
+{
+  "success": true,
+  "message": "Estadísticas obtenidas correctamente",
+  "data": {
+    "totalReservations": 100,
+    "totalPickedUp": 60,
+    "totalRevenue": 452900,
+    "totalKgRescued": 78.75,
+    "totalCo2Saved": 196.875,
+    "pickupRate": 60
+  }
+}
+```
+
+| Campo | Regla de cálculo |
+|---|---|
+| `totalReservations` | Cantidad de reservas de todos los estados |
+| `totalPickedUp` | Cantidad de reservas `RETIRADA` |
+| `totalRevenue` | Suma de `totalAmount` de las reservas `RETIRADA` (ARS; checkout simulado) |
+| `totalKgRescued` | Suma de `quantity × unitWeightKg` de las reservas `RETIRADA` |
+| `totalCo2Saved` | Kg rescatados × 2,5 (kg de CO₂e estimados) |
+| `pickupRate` | Reservas retiradas / total de reservas × 100 |
+
+Todos los campos son números. Si no existen reservas, los indicadores devuelven 0. La tasa de retiro incluye todos los estados en el denominador, incluso reservas pendientes y canceladas. El factor 2,5 de CO₂e es provisional y está pendiente de fundamentación por Data.
+
+### GET /api/dashboard/weekly — Gráfico semanal
+
+Devuelve los siete días de la semana actual, de lunes a domingo, en la zona horaria `America/Argentina/Buenos_Aires`. Se agrupa por `pickedUpAt` (fecha efectiva de retiro), únicamente para reservas `RETIRADA`. Los días sin retiros devuelven 0. No admite filtros de fecha por ahora.
+
+Respuesta `200 OK` de ejemplo (semana del 30/11/2026 al 06/12/2026):
+
+```json
+{
+  "success": true,
+  "message": "Estadísticas semanales obtenidas correctamente",
+  "data": [
+    { "date": "2026-11-30", "totalKgRescued": 5.25 },
+    { "date": "2026-12-01", "totalKgRescued": 3.5 },
+    { "date": "2026-12-02", "totalKgRescued": 0 },
+    { "date": "2026-12-03", "totalKgRescued": 0 },
+    { "date": "2026-12-04", "totalKgRescued": 0 },
+    { "date": "2026-12-05", "totalKgRescued": 0 },
+    { "date": "2026-12-06", "totalKgRescued": 0 }
+  ]
+}
+```
+
+### GET /api/dashboard/reservations — Detalle de reservas
+
+Query param opcional: `status`. Valores permitidos: `RETIRADA` (por defecto), `RESERVADA`, `CANCELADA`, `NO_RETIRADA`.
+
+Ejemplos:
+
+```http
+GET /api/dashboard/reservations
+GET /api/dashboard/reservations?status=RESERVADA
+GET /api/dashboard/reservations?status=CANCELADA
+GET /api/dashboard/reservations?status=NO_RETIRADA
+```
+
+Respuesta `200 OK` de ejemplo:
+
+```json
+{
+  "success": true,
+  "message": "Reservas obtenidas correctamente",
+  "data": [
+    {
+      "id": "f4f05c4c-e474-4a61-8382-0bed6943e3f2",
+      "date": "2026-12-01",
+      "foodName": "Pack de medialunas",
+      "weightKg": 0.5,
+      "status": "RETIRADA"
+    }
+  ]
+}
+```
+
+- `date` corresponde a la creación de la reserva (`createdAt`), en horario argentino, con formato `YYYY-MM-DD`.
+- `foodName` corresponde al nombre del excedente; `weightKg` es el peso total de las unidades reservadas, no necesariamente rescatadas.
+- Máximo de 100 registros, ordenados por fecha de creación descendente, sin paginación. Si no hay coincidencias, devuelve `data: []`.
+- Estado inválido: `400 Bad Request`, con mensaje `Estado de reserva inválido`.
+- Sin token o con token inválido: `401 Unauthorized`. Token CLIENTE válido: `403 Forbidden`.
+
+## Seed de demostración — Desarrollo y pruebas
+
+El seed original `prisma/seed.js` se conserva. El nuevo `prisma/seed.demo.js` agrega datos para Frontend, Data y QA sin borrar los datos existentes.
+
+Con PostgreSQL local iniciado, migraciones aplicadas y Prisma Client generado, ejecutar desde `backend`:
+
+```bash
+node prisma/seed.demo.js
+```
+
+Solo ejecutar con `NODE_ENV=development` y `DATABASE_URL` apuntando a PostgreSQL local (`localhost` o `127.0.0.1`). No utilizar en producción ni en bases compartidas. El script usa una transacción y detecta si los datos demo ya se cargaron.
+
+| Datos nuevos | Cantidad |
+|---|---:|
+| Clientes | 10 |
+| Restaurantes | 5 |
+| Excedentes | 20 |
+| Reservas | 100 |
+
+Distribución de reservas: 60 `RETIRADA`, 20 `RESERVADA`, 10 `CANCELADA` y 10 `NO_RETIRADA`.
+
+Cliente de prueba local: `demo.cliente1@ecobite.test` (hasta `demo.cliente10@ecobite.test`), contraseña `Cliente12345`. El administrador utiliza las credenciales de su `.env` y se crea mediante el seed original.
+
+Los resultados de `/dashboard/stats` del ejemplo fueron verificados con Postman y DBeaver sobre una base inicialmente sin reservas. Los datos semanales dependen de la fecha de ejecución del seed. Si ya existen otras reservas, los totales pueden variar.
+
+Para comprobar la distribución en DBeaver:
+
+```sql
+SELECT status, COUNT(*) AS total
+FROM reservations
+GROUP BY status
+ORDER BY status;
+```
+
+Los estados `CANCELADA` y `NO_RETIRADA` se cargan como datos simulados: sus transiciones, la devolución de stock por cancelación y la actualización automática por vencimiento aún no están implementadas. No se registran eventos de carritos abandonados.
+
 ## Respuestas HTTP
 
 Formato habitual: `{ "success": true, "message": "...", "data": {} }`. Los errores incluyen `success: false`, `message` y, en validaciones Joi, `errors`.
@@ -159,12 +291,12 @@ Formato habitual: `{ "success": true, "message": "...", "data": {} }`. Los error
 
 ```text
 backend/
-├── prisma/           # Schema, migraciones y seed
+├── prisma/           # Schema, migraciones, seed.js y seed.demo.js
 ├── src/
 │   ├── config/       # Prisma
 │   ├── controllers/  # Health
 │   ├── middlewares/  # JWT, roles y Joi
-│   ├── modules/      # users, restaurants, surpluses, orders
+│   ├── modules/      # users, restaurants, surpluses, orders, dashboard
 │   ├── routes/       # Health
 │   ├── utils/        # ResponseHelper
 │   ├── api.routes.js
@@ -181,7 +313,7 @@ Modelos Prisma: `User`, `Restaurant`, `Surplus` y `Reservation`. Cada usuario pu
 - Semana 4: autenticación JWT, roles y perfil de usuario.
 - Semana 5: creación de excedentes, descuentos, reservas, control de stock y confirmación de retiro. Pruebas funcionales en Postman y DBeaver.
 
-git 
+- Semana 6: módulo Dashboard, tres endpoints de analítica protegidos, seed demo y validación funcional con Postman y consultas SQL en DBeaver. Sin cambios en el DER ni nuevas migraciones.
 
 ## Responsable
 
