@@ -1,0 +1,50 @@
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: spinner-rotation 1.2s linear infinite;
+}
+.spinner-pulse {
+  width: 100%;
+  height: 100%;
+  animation: spinner-pulse 5.0s ease-in-out infinite;
+}
+
+/* Modo flotante */
+.spinner-floating {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+}
+
+@keyframes spinner-rotation {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spinner-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner img {
+    animation: none;
+  }
+}

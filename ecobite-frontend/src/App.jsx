@@ -13,6 +13,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import AdminRoute from "./components/auth/AdminRoute";
+import AApruebas from "./pages/AAPruebas";
 
 
 function App() {
@@ -31,6 +32,8 @@ function App() {
           <Route path="/pago" element={<Checkout />} />
           <Route path="/confirmacion" element={<Confirm />} />
           <Route path="/detalles" element={<Details />} />
+          <Route path="/aapruebas" element={<AApruebas />} />
+
           <Route
             path="/admin/dashboard"
             element={
