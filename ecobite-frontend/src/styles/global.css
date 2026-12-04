@@ -12,6 +12,8 @@ body {
   position: relative;
 }
 
+
+
 body::before {
   content: "";
   position: fixed;
@@ -48,4 +50,8 @@ img {
 
 html {
   scroll-behavior: smooth;
+}
+
+.rotate-90 {
+  transform: rotate(90deg);
 }

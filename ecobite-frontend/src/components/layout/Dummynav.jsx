@@ -13,6 +13,7 @@ const routes = [
   { label: "Detalles", path: "/detalles" },
   { label: "Login", path: "/login" },
   { label: "Registro", path: "/registro" },
+  { label: "Dashboard", path: "/admin/dashboard" },
 ];
 
 function DummyNav() {

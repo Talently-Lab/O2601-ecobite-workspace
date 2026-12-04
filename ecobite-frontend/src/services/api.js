@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useUiStore } from "../stores/uiStore";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -12,6 +13,7 @@ const api = axios.create({
 // de vida de React (el interceptor vive fuera del árbol de componentes).
 api.interceptors.request.use(
   (config) => {
+    useUiStore.getState().startLoading();
     try {
       const raw = localStorage.getItem("auth-storage");
       const parsed = raw ? JSON.parse(raw) : null;
@@ -25,7 +27,21 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    useUiStore.getState().stopLoading();
+    return Promise.reject(error);
+  }
+);
+
+api.interceptors.response.use(
+  (response) => {
+    useUiStore.getState().stopLoading();
+    return response;
+  },
+  (error) => {
+    useUiStore.getState().stopLoading();
+    return Promise.reject(error);
+  }
 );
 
 export default api;
