@@ -30,14 +30,16 @@ ecobite-frontend/
 ├── src/
 │   ├── assets/                 # Imágenes, isotipos y fondos SVG
 │   ├── components/
-│   │   ├── layout/             # Layout principal, Header y Footer
-│   │   ├── sections/           # Secciones compuestas de vistas (Hero, Dashboard)
+│   │   ├── auth/               # Protección de rutas por rol (AdminRoute)
+│   │   ├── layout/             # MainLayout, AdminLayout, Header, AdminNavbar, Footer, CartDrawer y LoadingOverlay
+│   │   ├── sections/           # Secciones compuestas de vistas (Hero, AdminDashboard)
 │   │   └── ui/                 # Componentes reutilizables (Cards, Badges, Logos)
 │   ├── constants/              # Textos y constantes de marketing
 │   ├── pages/                  # Vistas principales de navegación
 │   ├── services/               # Clientes de API y peticiones HTTP (Axios)
-│   ├── stores/                 # Estados globales con Zustand (auth, carrito, etc.)
+│   ├── stores/                 # Estados globales con Zustand (auth, carrito, UI)
 │   ├── styles/                 # Estilos globales y variables de diseño
+│   ├── utils/                  # Utilidades (formateo de fechas en español)
 │   ├── App.jsx                 # Rutas y configuración de vistas
 │   ├── index.css
 │   └── main.jsx
@@ -109,3 +111,32 @@ La aplicación quedará disponible en tu navegador en:
 - `npm run build`: Genera la compilación optimizada para producción en la carpeta `dist/`.
 - `npm run preview`: Previsualiza localmente el build de producción.
 - `npm run lint`: Ejecuta el análisis de código con ESLint.
+
+---
+
+## Funcionalidades recientes
+
+- **Autenticación y roles (`authStore.js`, `AdminRoute.jsx`, `Navbar.jsx`)**:
+  - Manejo de sesión con `user`, `token`, `role` e `isAuthenticated` en Zustand (`localStorage`).
+  - `logout()` limpia la sesión, vacía el carrito (`cartStore`) y elimina `"auth-storage"` y `"cart-storage"` de `localStorage`.
+  - El `Navbar` alterna dinámicamente entre **Login** y **Logout** según la sesión, y muestra `"ADMIN"` en lugar de la ubicación cuando el rol es `admin`.
+  - La ruta `/admin/dashboard` está protegida por `AdminRoute` (muestra error **403** si el usuario no tiene rol `admin`).
+- **Loading Overlay global (`LoadingOverlay.jsx`, `uiStore.js`, `api.js`)**:
+  - Overlay de pantalla completa con `Spinner` centrado, transición fade-in y contenido no seleccionable, conectado automáticamente a los interceptores de Axios.
+- **Panel de Administración (`AdminLayout.jsx`, `AdminNavbar.jsx`, `AdminDashboard/`)**:
+  - Drawer lateral fijo (`AdminNavbar`) colapsable para navegar por las secciones de administración.
+  - `StatCardContainer`: tarjetas de métricas generales formateadas mediante `statCardConfig.js`.
+  - `ChartContainer` / `Chart`: gráfico de barras semanal con escala entera dinámica y fechas en español (`dateFormatter.js`).
+  - `ReservationsTableContainer` / `ReservationsTable`: tabla con filas alternadas, badges de estado y filtro por estado en frontend.
+
+## Endpoints consumidos
+
+- **Autenticación (`authService.js`)**
+  - `POST /api/users/register` — Registro de nuevos usuarios.
+  - `POST /api/users/login` — Inicio de sesión y obtención de usuario, token y rol.
+- **Productos (`surplusService.js`)**
+  - `GET /api/surpluses` — Listado de excedentes disponibles.
+- **Dashboard Admin (`dashboardService.js`)**
+  - `GET /api/dashboard/stats` — Métricas generales del dashboard.
+  - `GET /api/dashboard/weekly` — Datos semanales de kg rescatados para el gráfico.
+  - `GET /api/dashboard/reservations` — Listado de reservas para la tabla.
