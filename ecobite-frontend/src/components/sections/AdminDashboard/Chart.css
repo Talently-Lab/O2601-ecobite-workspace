@@ -77,8 +77,8 @@
 
 .bar {
   position: relative;
-  width: 100%;
-  max-width: 40px;
+  width: 70%;
+  max-width: 200px;
 
   background: var(--c-primary);
   border-radius: 5px 5px 0 0;

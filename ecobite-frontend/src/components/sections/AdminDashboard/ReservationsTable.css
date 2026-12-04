@@ -1,0 +1,71 @@
+.reservations-table-scroll {
+  width: 100%;
+  max-height: 400px;
+  overflow: auto;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+.reservations-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.reservations-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #299d75;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.85rem 1rem;
+  white-space: nowrap;
+}
+
+.reservations-table tbody tr:nth-child(odd) {
+  background-color: #ffffff;
+}
+
+.reservations-table tbody tr:nth-child(even) {
+  background-color: #f3f4f6;
+}
+
+.reservations-table tbody td {
+  padding: 0.75rem 1rem;
+  color: #1f2937;
+  white-space: nowrap;
+}
+
+.reservations-table__empty {
+  text-align: center;
+  color: #6b7280;
+  padding: 1.5rem 1rem;
+}
+
+.reservations-table__status {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+.reservations-table__status--retirada {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.reservations-table__status--pendiente,
+.reservations-table__status--reservada {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.reservations-table__status--cancelada {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
