@@ -105,3 +105,9 @@
   font-size: 11px;
   color: #777;
 }
+
+.bar-date--rotated {
+  transform: rotate(-90deg);
+  transform-origin: center top;
+  bottom: -42px;
+}

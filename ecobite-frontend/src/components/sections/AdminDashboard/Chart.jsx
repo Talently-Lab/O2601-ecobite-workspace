@@ -3,10 +3,12 @@ import { formatChartDate } from "../../../utils/dateFormatter";
 import "./Chart.css";
 
 const COMPACT_BAR_WIDTH_THRESHOLD = 105;
+const NARROW_CHART_WIDTH = 320;
 
 const Chart = ({ data = [] }) => {
     const contentRef = useRef(null);
     const [isCompact, setIsCompact] = useState(false);
+    const [isNarrow, setIsNarrow] = useState(false);
 
     useEffect(() => {
         const el = contentRef.current;
@@ -16,6 +18,7 @@ const Chart = ({ data = [] }) => {
             const barCount = Math.max(data.length, 1);
             const widthPerBar = el.clientWidth / barCount;
             setIsCompact(widthPerBar < COMPACT_BAR_WIDTH_THRESHOLD);
+            setIsNarrow(el.clientWidth <= NARROW_CHART_WIDTH);
         };
 
         updateLayout();
@@ -80,7 +83,7 @@ const Chart = ({ data = [] }) => {
                                         {item.totalKgRescued}
                                     </span>
                                 </div>
-                                <span className="bar-date">
+                                <span className={`bar-date ${isNarrow ? "bar-date--rotated" : ""}`}>
                                     {formatChartDate(item.date, isCompact)}
                                 </span>
                             </div>
