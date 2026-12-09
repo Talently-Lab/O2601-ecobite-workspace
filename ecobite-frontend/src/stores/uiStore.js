@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-const MIN_LOADING_MS = 0; //Temporal para pruebas (remover luego)
+const MIN_LOADING_MS = 0; //Temporal para pruebas
 
 export const useUiStore = create((set, get) => ({
   // UI flags

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useCartStore } from "../stores/cartStore";
 import { createOrders } from "../services/orderService";
 import CheckoutCardContainer from "../components/ui/CheckoutCardContainer";
+import shoppingSuccessImg from "../assets/Shopping big sale.svg";
+import { copywrittingMkt } from "../constants/CopywrittingMkt";
 import "./Checkout.css";
 
 function Checkout() {
@@ -11,6 +13,8 @@ function Checkout() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError]         = useState(null);
   const [success, setSuccess]     = useState(false);
+  const [pickupCodes, setPickupCodes] = useState([]);
+  const [kgRescued, setKgRescued] = useState(0);
 
   const grandTotal = items.reduce((acc, item) => {
     const price = Number(item.precioRescate ?? item.rescuePrice ?? 0);
@@ -36,6 +40,15 @@ function Checkout() {
 
       // Al menos una orden fue exitosa
       console.log("Órdenes creadas:", fulfilled);
+      const codes = fulfilled
+        .map((res) => res?.data?.pickupCode ?? res?.pickupCode)
+        .filter(Boolean);
+      const totalKgRescued = fulfilled.reduce(
+        (acc, res) => acc + Number(res?.data?.kgRescued ?? res?.kgRescued ?? 0),
+        0
+      );
+      setPickupCodes(codes);
+      setKgRescued(totalKgRescued);
       clearCart();
       setSuccess(true);
     } catch (err) {
@@ -46,16 +59,35 @@ function Checkout() {
     }
   };
 
-  // ── Pantalla de éxito ────────────────────────────────────────────────────
+  //Pantalla de éxito 
   if (success) {
     return (
       <main className="checkout-page">
         <div className="checkout-success">
-          <p className="checkout-success__icon">✅</p>
-          <h2 className="checkout-success__title">¡Pedido confirmado!</h2>
+          <img
+            src={shoppingSuccessImg}
+            alt="Pedido confirmado"
+            className="checkout-success__icon"
+          />
+          <h2 className="checkout-success__title">
+            {copywrittingMkt.checkoutSuccessTitle}
+          </h2>
           <p className="checkout-success__msg">
-            Tu reserva fue procesada correctamente.
+            {copywrittingMkt.checkoutSuccessMsg}
           </p>
+          <p className="checkout-success__rescue">
+            {copywrittingMkt.checkoutRescueLabel.replace("{rescue}", kgRescued)}
+          </p>
+          {pickupCodes.length > 0 && (
+            <div className="checkout-success__pickup">
+              <p className="checkout-success__pickup-label">
+                {copywrittingMkt.checkoutPickupCodeLabel}
+              </p>
+              <p className="checkout-success__pickup-code">
+                {pickupCodes.join(" · ")}
+              </p>
+            </div>
+          )}
         </div>
       </main>
     );
