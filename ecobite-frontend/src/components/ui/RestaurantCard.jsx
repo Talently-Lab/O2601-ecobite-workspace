@@ -16,7 +16,7 @@ function RestaurantCard({ restaurant = {}, onSelect }) {
 
   const handleClick = () => {
     if (onSelect) {
-      onSelect(id);
+      onSelect(id, name);
     }
   };
 

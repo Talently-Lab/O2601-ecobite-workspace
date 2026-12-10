@@ -3,7 +3,7 @@ import ProductCard from "./ProductCard";
 import { getProductos } from "../../services/surplusService";
 import "./ProductCardContainer.css";
 
-function ProductCardContainer({ onSelectProduct, onAddToCart, minCards = 0, params = {} }) {
+function ProductCardContainer({ onSelectProduct, onAddToCart, minCards = 0, params = {}, restaurantName = "" }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,14 +34,26 @@ function ProductCardContainer({ onSelectProduct, onAddToCart, minCards = 0, para
     };
   }, []);
 
+  const normalizedRestaurantFilter = restaurantName?.trim().toLowerCase();
+  const filteredProducts = normalizedRestaurantFilter
+    ? products.filter((product) => {
+        const productRestaurantName =
+          product?.nombreRestaurant ||
+          product?.restaurant?.name ||
+          product?.restaurantName ||
+          "";
+        return productRestaurantName.trim().toLowerCase() === normalizedRestaurantFilter;
+      })
+    : products;
+
   // Lógica de cards:
   // Si se define un minCards > 0 (ej. destacados o previews), garantiza al menos esa cantidad usando defaults
   // Si minCards es 0 (ej. listados, catálogo o búsquedas), solo renderiza los productos devueltos
-  const totalCardsToRender = Math.max(products.length, minCards);
+  const totalCardsToRender = Math.max(filteredProducts.length, minCards);
   const cards = [];
 
   for (let i = 0; i < totalCardsToRender; i++) {
-    const productData = products[i]; // Datos de la API o undefined si es de relleno
+    const productData = filteredProducts[i]; // Datos de la API o undefined si es de relleno
 
     cards.push(
       <ProductCard

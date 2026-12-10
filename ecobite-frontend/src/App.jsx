@@ -36,6 +36,8 @@ function App() {
           <Route path="/confirmacion" element={<Confirm />} />
           <Route path="/detalles" element={<Details />} />
           <Route path="/aapruebas" element={<AApruebas />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Register />} />          
         </Route>
 
         {/*rutas de administrador*/}
@@ -49,9 +51,7 @@ function App() {
           <Route path="/admin/dashboard" element={<Dashboard />} />
         </Route>
 
-      {/*sin header ni footer*/}  
-      <Route path="/login" element={<Login />} />
-      <Route path="/registro" element={<Register />} />
+
       </Routes>
     </BrowserRouter>
   );

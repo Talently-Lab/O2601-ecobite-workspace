@@ -149,3 +149,18 @@
   background-color: #0E03AA;
 
 }
+
+.login-register-link {
+  margin-top: 1rem;
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--font-main, sans-serif);
+  font-size: 0.875rem;
+  color: #1A0BED;
+
+}
+.login-register-link:hover {
+  text-decoration: underline;
+  font-weight: bold;
+  color: var(--c-accent, #F26B21);
+}
