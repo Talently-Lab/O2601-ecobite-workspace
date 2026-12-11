@@ -1,6 +1,10 @@
-import prisma from "../src/config/prisma.js";
 import "dotenv/config";
+import prisma from "../src/config/prisma.js";
 import bcrypt from "bcryptjs";
+
+const BASE_URL = (
+  process.env.BASE_URL || "http://localhost:3000"
+).replace(/\/$/, "");
 
 // Seed de datos ADMIN para la aplicación EcoBite
 async function seedAdmin() {
@@ -57,10 +61,10 @@ async function seedAdmin() {
   console.log("✅ Administrador creado:", admin.email);
 }
 
-// Seed de datos de prueba para la aplicación EcoBite
+// Carga inicial de datos de EcoBite
 async function main() {
 
-  console.log("🌱 Cargando datos de prueba de EcoBite...");
+  console.log("🌱 Cargando datos de EcoBite...");
 
   await seedAdmin();
 
@@ -78,7 +82,7 @@ async function main() {
       data: {
         name: "Panadería EcoBite",
         address: "Av. Cabildo 1500, CABA",
-        description: "Panadería con packs de comida para rescatar",
+        description: "Panadería artesanal con packs de comida para rescatar",
         isActive: true,
       },
     });
@@ -103,11 +107,15 @@ async function main() {
 
   const demoDate = localNow.toISOString().slice(0, 10);
 
-  // 5. Datos del excedente de prueba
+  // 5. Datos del excedente
   const surplusData = {
     restaurantId: restaurant.id,
     name: "Pack de medialunas",
-    imageUrls: [],
+
+    imageUrls: [
+      `${BASE_URL}/images/surpluses/medialunas.jpg`,
+    ],
+
     foodType: "Panadería",
 
     // Conservación y vencimiento del alimento
@@ -138,7 +146,7 @@ async function main() {
   console.log("📅 Fecha de retiro:", surplus.date);
   console.log("⏰ Vencimiento del alimento:", surplus.expiresAt);
 
-  console.log("🎉 Datos de prueba cargados correctamente");
+  console.log("🎉 Datos cargados correctamente");
 }
 
 main()
