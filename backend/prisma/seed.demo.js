@@ -196,7 +196,7 @@ async function main() {
     // Evitar duplicar los datos
     const existingCustomer = await prisma.user.findUnique({
         where: {
-            email: "sofia.martinez@ecobite.test",
+            email: "sofia.martinez@ecobite.com",
         },
     });
 
@@ -223,7 +223,7 @@ async function main() {
             const user = await tx.user.create({
                 data: {
                     name: customerName,
-                    email: `${email}@ecobite.test`,
+                    email: `${email}@ecobite.com`,
                     passwordHash,
                     role: "CLIENTE",
                     createdAt: new Date(
