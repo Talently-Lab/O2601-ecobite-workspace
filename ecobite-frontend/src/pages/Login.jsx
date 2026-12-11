@@ -95,7 +95,9 @@ function Login() {
       setLoading(false);
     }
   };
-
+   const handleRegisterClick = () => {
+    navigate("/registro");
+  };
   return (
     <div className="login-page">
       {/* Header propio del Login */}
@@ -181,7 +183,9 @@ function Login() {
           >
             {apiError || "\u00A0"}
           </p>
-
+            <div className="login-register-link" onClick={handleRegisterClick}>
+              <span>¿No tienes cuenta? Registrate aqui</span>
+            </div>  
           <div className="login-actions">
             <button
               type="submit"

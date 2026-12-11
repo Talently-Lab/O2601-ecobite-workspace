@@ -1,10 +1,14 @@
+import { useNavigate } from "react-router-dom";
 import Hero from "../components/sections/hero/Hero";
 
 import RestaurantCardContainer from "../components/ui/RestaurantCardContainer";
 
 function Home() {
-  const handleSelectRestaurant = (id) => {
-    console.log("Restaurant seleccionado ID:", id);
+  const navigate = useNavigate();
+
+  const handleSelectRestaurant = (id, name) => {
+    console.log("Restaurant seleccionado ID:", id, "Nombre:", name);
+    navigate("/productos", { state: { restaurantName: name } });
   };
 
   return (

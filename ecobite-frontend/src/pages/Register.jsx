@@ -311,7 +311,7 @@ function Register() {
               className="register-button"
               disabled={loading}
             >
-              {loading ? "registrando..." : "placeholder"}
+              {loading ? "registrando..." : "Registrarme"}
             </button>
           </div>
         </form>
