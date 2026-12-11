@@ -403,3 +403,125 @@ export const pickupOrder = async (orderId, pickupCode) => {
         };
     });
 };
+
+// Procesar reservas vencidas
+export const expireReservations = async () => {
+
+    const now = new Date();
+
+    // 1. Buscar reservas pendientes cuyo plazo venció
+    const expiredReservations = await prisma.reservation.findMany({
+        where: {
+            status: "RESERVADA",
+            expiresAt: {
+                lte: now,
+            },
+        },
+        select: {
+            id: true,
+            surplusId: true,
+            quantity: true,
+        },
+    });
+
+    let expiredCount = 0;
+    let restoredStock = 0;
+
+    // 2. Procesar cada reserva dentro de una transacción
+    for (const reservation of expiredReservations) {
+
+        const result = await prisma.$transaction(async (tx) => {
+
+            const currentDate = new Date();
+
+            // 3. Cambiar el estado de forma condicional
+            const updated = await tx.reservation.updateMany({
+                where: {
+                    id: reservation.id,
+                    status: "RESERVADA",
+                    expiresAt: {
+                        lte: currentDate,
+                    },
+                },
+                data: {
+                    status: "NO_RETIRADA",
+                },
+            });
+
+            // Si otro proceso ya modificó la reserva,
+            // no volvemos a procesarla
+            if (updated.count === 0) {
+                return {
+                    expired: false,
+                    restored: 0,
+                };
+            }
+
+            // 4. Obtener fecha y hora actual de Argentina
+            const localNow = new Date(
+                currentDate.getTime() - 3 * 60 * 60 * 1000
+            );
+
+            const today = new Date(
+                `${localNow.toISOString().slice(0, 10)}T00:00:00Z`
+            );
+
+            const currentTime = new Date(
+                `1970-01-01T${localNow.toISOString().slice(11, 23)}Z`
+            );
+
+            // 5. Devolver stock únicamente si el excedente
+            // continúa disponible según los datos registrados
+            const restored = await tx.surplus.updateMany({
+                where: {
+                    id: reservation.surplusId,
+
+                    expiresAt: {
+                        gt: currentDate,
+                    },
+
+                    restaurant: {
+                        isActive: true,
+                    },
+
+                    OR: [
+                        {
+                            date: {
+                                gt: today,
+                            },
+                        },
+                        {
+                            date: today,
+                            pickupUntil: {
+                                gt: currentTime,
+                            },
+                        },
+                    ],
+                },
+
+                data: {
+                    quantityAvailable: {
+                        increment: reservation.quantity,
+                    },
+                },
+            });
+
+            return {
+                expired: true,
+                restored: restored.count > 0
+                    ? reservation.quantity
+                    : 0,
+            };
+        });
+
+        if (result.expired) {
+            expiredCount++;
+            restoredStock += result.restored;
+        }
+    }
+
+    return {
+        expiredCount,
+        restoredStock,
+    };
+};
