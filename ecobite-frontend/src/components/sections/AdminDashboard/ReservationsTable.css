@@ -24,6 +24,25 @@
   white-space: nowrap;
 }
 
+.reservations-table__th--sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.reservations-table__th--sortable:hover {
+  filter: brightness(1.08);
+}
+
+.reservations-table__th-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.reservations-table__sort-icon {
+  font-size: 0.8rem;
+}
+
 .reservations-table tbody tr:nth-child(odd) {
   background-color: #ffffff;
 }
