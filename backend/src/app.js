@@ -6,22 +6,7 @@ import morgan from "morgan";
 import healthRoutes from "./routes/health.routes.js";
 import apiRoutes from "./api.routes.js";
 
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
 const app = express();
-
-const __dirname = path.dirname(
-  fileURLToPath(import.meta.url)
-);
-
-// Exponer imágenes estáticas
-app.use(
-  "/images",
-  express.static(
-    path.join(__dirname, "../public/images")
-  )
-);
 
 // Middlewares
 app.use(cors());

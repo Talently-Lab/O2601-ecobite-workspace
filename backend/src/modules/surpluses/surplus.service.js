@@ -2,22 +2,6 @@ import prisma from "../../config/prisma.js";
 import { Prisma } from "@prisma/client";
 
 export const getSurpluses = async () => {
-
-  const now = new Date();
-
-  // Obtener fecha y hora actual de Argentina
-  const localNow = new Date(
-    now.getTime() - 3 * 60 * 60 * 1000
-  );
-
-  const today = new Date(
-    `${localNow.toISOString().slice(0, 10)}T00:00:00Z`
-  );
-
-  const currentTime = new Date(
-    `1970-01-01T${localNow.toISOString().slice(11, 23)}Z`
-  );
-
   const surpluses = await prisma.surplus.findMany({
     where: {
       restaurant: {
@@ -26,22 +10,6 @@ export const getSurpluses = async () => {
       quantityAvailable: {
         gt: 0,
       },
-      expiresAt: {
-        gt: now,
-      },
-      OR: [
-        {
-          date: {
-            gt: today,
-          },
-        },
-        {
-          date: today,
-          pickupUntil: {
-            gt: currentTime,
-          },
-        },
-      ],
     },
     include: {
       restaurant: {
@@ -56,7 +24,6 @@ export const getSurpluses = async () => {
   });
 
   return surpluses.map((surplus) => {
-
     const originalPrice = Number(surplus.originalPrice);
     const rescuePrice = Number(surplus.rescuePrice);
 
@@ -77,15 +44,6 @@ export const getSurpluses = async () => {
       quantityAvailable: surplus.quantityAvailable,
       restaurantName: surplus.restaurant.name,
       weightKg: Number(surplus.weightKg),
-
-      // Información adicional del excedente
-      foodType: surplus.foodType,
-      storageType: surplus.storageType,
-      preparedAt: surplus.preparedAt,
-      expiresAt: surplus.expiresAt,
-      date: surplus.date.toISOString().slice(0, 10),
-      pickupFrom: surplus.pickupFrom.toISOString().slice(11, 16),
-      pickupUntil: surplus.pickupUntil.toISOString().slice(11, 16),
     };
   });
 };
@@ -94,9 +52,6 @@ export const createSurplus = async ({
   restaurantId,
   name,
   foodType,
-  storageType,
-  preparedAt,
-  expiresAt,
   quantityAvailable,
   weightKg,
   originalPrice,
@@ -143,75 +98,6 @@ export const createSurplus = async ({
     throw error;
   }
 
-  // Validar conservación y vencimiento del alimento
-  const now = new Date();
-
-  const foodExpiration = new Date(expiresAt);
-
-  const preparationDate = preparedAt
-    ? new Date(preparedAt)
-    : null;
-
-  const pickupStart = new Date(
-    `${date}T${pickupFrom}:00-03:00`
-  );
-
-  const pickupEnd = new Date(
-    `${date}T${pickupUntil}:00-03:00`
-  );
-
-  // El alimento no puede estar vencido
-  if (foodExpiration <= now) {
-    const error = new Error("El alimento está vencido");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  // Validar fecha de elaboración
-  if (preparationDate && preparationDate > now) {
-    const error = new Error(
-      "La fecha de elaboración no puede ser futura"
-    );
-    error.statusCode = 400;
-    throw error;
-  }
-
-  // La elaboración debe ser anterior al vencimiento
-  if (preparationDate && preparationDate >= foodExpiration) {
-    const error = new Error(
-      "La elaboración debe ser anterior al vencimiento"
-    );
-    error.statusCode = 400;
-    throw error;
-  }
-
-  // El horario de retiro debe ser válido
-  if (pickupStart >= pickupEnd) {
-    const error = new Error(
-      "El horario inicial debe ser anterior al horario final"
-    );
-    error.statusCode = 400;
-    throw error;
-  }
-
-  // El horario de retiro no puede haber finalizado
-  if (pickupEnd <= now) {
-    const error = new Error(
-      "El horario de retiro ya finalizó"
-    );
-    error.statusCode = 400;
-    throw error;
-  }
-
-  // El retiro no puede superar el vencimiento del alimento
-  if (pickupEnd > foodExpiration) {
-    const error = new Error(
-      "El horario de retiro supera el vencimiento del alimento"
-    );
-    error.statusCode = 400;
-    throw error;
-  }
-
   // 4. Calcular el precio con descuento
   const price = new Prisma.Decimal(originalPrice);
 
@@ -226,9 +112,6 @@ export const createSurplus = async ({
       restaurantId,
       name,
       foodType,
-      storageType,
-      preparedAt: preparationDate,
-      expiresAt: foodExpiration,
       quantityAvailable,
       weightKg,
       originalPrice: price,
@@ -254,9 +137,6 @@ export const createSurplus = async ({
     restaurantName: surplus.restaurant.name,
     name: surplus.name,
     foodType: surplus.foodType,
-    storageType: surplus.storageType,
-    preparedAt: surplus.preparedAt,
-    expiresAt: surplus.expiresAt,
     quantityAvailable: surplus.quantityAvailable,
     weightKg: Number(surplus.weightKg),
     originalPrice: Number(surplus.originalPrice),

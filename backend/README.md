@@ -2,39 +2,13 @@
 
 API REST de EcoBite, proyecto colaborativo de Talently Lab orientado al rescate de excedentes alimentarios. Los clientes reservan comida a precio reducido y la retiran en el local mediante un código, sin delivery. La métrica principal es la cantidad de kg de comida rescatada.
 
-## Funcionalidades principales
-
-- Catálogo de excedentes alimentarios a precio reducido, con imágenes y horarios de retiro.
-- Registro de clientes, autenticación JWT y autorización por roles.
-- Administración de excedentes y validaciones de conservación, vencimiento, precios y stock.
-- Reservas con código único de retiro y control transaccional de stock.
-- Vencimiento configurable de reservas y procesamiento automático de reservas no retiradas.
-- Dashboard de impacto con indicadores históricos, estadísticas semanales y listado de reservas.
-
 ## Tecnologías
 
-| Componente | Tecnología |
-|---|---|
-| Runtime y lenguaje | Node.js 22.12+ (rama 22), JavaScript (ES Modules) |
-| API REST | Express 5 |
-| Persistencia | PostgreSQL 17, Prisma ORM 7, adaptador `@prisma/adapter-pg` |
-| Entorno local | Docker y Docker Compose |
-| Autenticación | JSON Web Token (JWT), bcryptjs |
-| Validaciones | Joi |
-| Configuración y middleware | dotenv, CORS, Morgan |
-| Pruebas manuales | Postman y DBeaver |
+Node.js 22 (compatible con Prisma 7), Express 5, JavaScript (ES Modules), PostgreSQL 17, Docker Compose, Prisma ORM 7, Joi, bcryptjs, JWT, CORS, dotenv y Morgan.
 
 ## Instalación y ejecución
 
-### 1. Requisitos previos
-
-- Node.js 22.12 o superior dentro de la rama 22, con npm.
-- Git y Docker Desktop con Docker Compose.
-- Postman y DBeaver (opcionales, para pruebas).
-
-### 2. Descargar el repositorio
-
-Clonar mediante Git:
+Requisitos: Node.js, npm y Docker Desktop.
 
 ```bash
 git clone https://github.com/Talently-Lab/O2601-ecobite-workspace.git
@@ -42,40 +16,18 @@ cd O2601-ecobite-workspace/backend
 npm install
 ```
 
-Alternativamente, descargar el ZIP desde [el repositorio de GitHub](https://github.com/Talently-Lab/O2601-ecobite-workspace) mediante **Code → Download ZIP**, descomprimirlo, abrir la carpeta `backend` en la terminal y ejecutar `npm install`. Utilizar una versión del repositorio que incluya las funcionalidades descritas en este documento.
-
-### 3. Configurar las variables de entorno
-
-Crear `.env` a partir de `.env.example`:
-
-```powershell
-# Windows (PowerShell)
-Copy-Item .env.example .env
-```
-
-```bash
-# Linux / macOS
-cp .env.example .env
-```
-
-Configurar los siguientes valores de ejemplo:
+Crear `.env` a partir de `.env.example` y configurar:
 
 ```env
 PORT=3000
 NODE_ENV=development
-
 POSTGRES_PASSWORD=tu_password_local
 DATABASE_URL="postgresql://ecobite:tu_password_local@localhost:5432/ecobite_db?schema=public"
-
 JWT_SECRET=tu_clave_aleatoria_segura
 JWT_EXPIRES_IN=1h
-
 ADMIN_NAME="Administrador EcoBite"
 ADMIN_EMAIL=admin@ecobite.com
-ADMIN_PASSWORD=tu_password_segura_de_al_menos_10_caracteres
-
-RESERVATION_EXPIRATION_HOURS=3
-BASE_URL=http://localhost:3000
+ADMIN_PASSWORD=tu_password_segura
 ```
 
 La contraseña de PostgreSQL debe coincidir en ambas variables. No subir `.env` a GitHub. Para generar una clave JWT segura:
@@ -84,37 +36,19 @@ La contraseña de PostgreSQL debe coincidir en ambas variables. No subir `.env` 
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-### 4. Iniciar PostgreSQL y preparar la base de datos
-
-Con Docker Desktop iniciado, ejecutar desde `backend`:
+Con Docker Desktop iniciado, ejecutar:
 
 ```bash
 docker compose up -d
 npx prisma migrate deploy
 npx prisma generate
-```
-
-### 5. Cargar datos iniciales
-
-```bash
 node prisma/seed.js
-# Opcional: catálogo ampliado e historial para el dashboard
-node prisma/seed.demo.js
-```
-
-El seed básico crea el administrador inicial, un restaurante y un excedente con imagen y fecha de retiro para el día siguiente. Si el excedente ya existe, no renueva automáticamente su stock ni sus fechas. El registro público crea únicamente clientes.
-
-Para cargar también los datos de demostración, ejecutar `node prisma/seed.demo.js` después del seed básico y antes de iniciar la API. Ver la sección de seeds para las credenciales y restricciones.
-
-### 6. Iniciar la API
-
-```bash
 npm run dev
 ```
 
-**URL local:** `http://localhost:3000`. Para iniciar sin modo watch: `npm start`.
+El seed crea el administrador inicial y datos de prueba. Ejecutarlo solo cuando sea necesario: puede actualizar el excedente de prueba existente. El registro público crea únicamente clientes.
 
-Comprobar la disponibilidad de la API mediante `GET http://localhost:3000/health` y la conexión a la base de datos mediante `GET http://localhost:3000/health/db`.
+**URL local:** `http://localhost:3000`. Para iniciar sin modo watch: `npm start`.
 
 ## Endpoints disponibles
 
@@ -123,7 +57,7 @@ Comprobar la disponibilidad de la API mediante `GET http://localhost:3000/health
 | GET | `/health` | Público | Estado de la API |
 | GET | `/health/db` | Público | Conexión a PostgreSQL |
 | GET | `/api/restaurants` | Público | Listar restaurantes |
-| GET | `/api/surpluses` | Público | Listar excedentes vigentes y con stock |
+| GET | `/api/surpluses` | Público | Listar excedentes |
 | POST | `/api/users/register` | Público | Registrar cliente |
 | POST | `/api/users/login` | Público | Iniciar sesión y obtener JWT |
 | GET | `/api/users/me` | Autenticado | Consultar perfil |
@@ -135,133 +69,251 @@ Comprobar la disponibilidad de la API mediante `GET http://localhost:3000/health
 | GET | `/api/dashboard/weekly` | ADMIN | Kg rescatados por día de la semana actual |
 | GET | `/api/dashboard/reservations` | ADMIN | Detalle de reservas por estado |
 
-Los endpoints protegidos requieren el encabezado `Authorization: Bearer <token>`. Los roles disponibles son `CLIENTE` y `ADMIN`.
+### Autenticación
 
-## Dashboard de impacto
+Registro: enviar `name`, `email` y `password` (8 a 72 caracteres). Login: enviar `email` y `password`.
 
-El panel presenta reservas totales, retiros confirmados, ingresos históricos, kg de comida rescatada, CO₂e evitado estimado y tasa de retiro. Incluye un gráfico semanal de lunes a domingo y un listado filtrable por estado.
+Para endpoints protegidos, utilizar el token obtenido en el login:
 
-Los indicadores de ingresos e impacto consideran únicamente las reservas `RETIRADA`. La tasa de retiro considera todas las reservas en su denominador. El factor de CO₂e (2,5 kg por kg rescatado) es provisional.
+```http
+Authorization: Bearer <token>
+Content-Type: application/json
+```
 
-## Gestión de vencimientos — excedentes y reservas
+Roles: `CLIENTE` y `ADMIN`. El MVP contempla un único administrador inicial.
 
-El establecimiento informa el vencimiento del alimento según sus condiciones reales de conservación. La clasificación `storageType` no determina automáticamente su vida útil. Los vencimientos utilizados por los seeds son ficticios y no constituyen recomendaciones de seguridad alimentaria.
+## Semana 5 — Excedentes y reservas
 
-### Catálogo público
+Los siguientes ejemplos utilizan IDs ilustrativos: reemplazarlos por UUID reales y ajustar la fecha y el horario de retiro.
 
-`GET /api/surpluses` devuelve únicamente excedentes de restaurantes activos, con stock positivo, alimentos vigentes y horario de retiro aún no finalizado. Se permiten reservas anticipadas. Los registros vencidos se conservan en la base de datos para consultas históricas.
+### POST /api/surpluses — Crear excedente (ADMIN)
 
-### Vencimiento de reservas
+```json
+{
+  "restaurantId": "UUID_DEL_RESTAURANTE",
+  "name": "Pack de medialunas",
+  "foodType": "Panadería",
+  "quantityAvailable": 10,
+  "weightKg": 0.5,
+  "originalPrice": 5000,
+  "discountPercentage": 20,
+  "date": "2026-11-27",
+  "pickupFrom": "09:00",
+  "pickupUntil": "22:00",
+  "imageUrls": []
+}
+```
 
-El plazo máximo se configura con `RESERVATION_EXPIRATION_HOURS=3`. El inicio efectivo es el mayor entre la fecha de creación de la reserva y el inicio del horario de retiro. El vencimiento es el menor entre:
+- Descuentos permitidos: 10%, 20% o 30%. El backend calcula `rescuePrice`; no se envía en el body.
+- Restaurante existente y activo, cantidad entera positiva, peso y precio positivos, fecha no pasada y horario inicial anterior al final.
+- `foodType` e `imageUrls` son opcionales. Horarios locales de Argentina, formato `HH:mm`.
+- Respuesta `201 Created`: excedente creado con su ID y precio calculado (en este ejemplo, $4.000).
 
-- Inicio efectivo + plazo máximo configurado.
-- Fin del horario de retiro (`pickupUntil`).
-- Vencimiento del alimento (`Surplus.expiresAt`).
+### POST /api/orders — Crear reserva (CLIENTE)
 
-Ejemplo: reserva a las 11:33, retiro de 17:00 a 22:00, alimento vigente hasta las 23:00. La reserva vence a las 20:00 de Argentina (23:00 UTC). El campo `Reservation.expiresAt` se calcula y guarda desde Backend; modificar la configuración no cambia reservas ya creadas.
+```json
+{
+  "surplusId": "UUID_DEL_EXCEDENTE",
+  "quantity": 2
+}
+```
 
-El endpoint de creación vuelve a validar la disponibilidad. El endpoint de retiro rechaza una reserva vencida (`409 Conflict`), incluso si el job todavía no actualizó su estado.
+- Una reserva corresponde a un único excedente y puede incluir varias unidades.
+- El cliente se identifica mediante JWT. El precio y peso unitarios se obtienen de la base de datos.
+- Se valida la existencia del excedente, restaurante activo, vencimiento y stock suficiente.
+- Se descuenta stock y se crea la reserva dentro de una transacción con actualización condicional para evitar sobreventas.
+- Respuesta `201 Created`: incluye `id` (reserva), `totalAmount`, `kgRescued`, `pickupCode` (único, 6 caracteres), `status: RESERVADA` y `quantityAvailable` actualizado.
 
-### Job automático
+### PATCH /api/orders/:id/pickup — Confirmar retiro (ADMIN)
 
-`src/jobs/reservationExpiration.job.js` ejecuta `expireReservations()` al iniciar el servidor y cada 60 segundos mediante `setInterval`.
+Usar el ID de la reserva, no el del excedente.
 
-- Busca reservas `RESERVADA` cuyo `expiresAt` ya se alcanzó y las cambia a `NO_RETIRADA`.
-- Devuelve las unidades al stock únicamente si el restaurante está activo, el alimento continúa vigente y el horario de retiro no finalizó.
-- El cambio de estado y la devolución de stock se ejecutan en una transacción con actualización condicional para evitar reprocesar la misma reserva.
-- No modifica reservas `RETIRADA`, `CANCELADA` ni `NO_RETIRADA`.
-- Si el servidor está apagado, el procesamiento se retoma al iniciar. La ejecución periódica depende de que el proceso Node.js permanezca activo.
+```json
+{
+  "pickupCode": "ABC234"
+}
+```
 
-### Imágenes estáticas
+- La reserva debe estar en estado `RESERVADA`, el código debe coincidir y el retiro debe realizarse dentro del horario establecido.
+- Respuesta `200 OK`: cambia el estado a `RETIRADA`, registra `pickedUpAt` y devuelve los kg rescatados.
+- No vuelve a descontar stock ni permite confirmar dos veces el mismo retiro.
 
-Las imágenes se almacenan en `backend/public/images/surpluses/` y Express las publica bajo `/images`. Los seeds guardan URLs absolutas utilizando `BASE_URL`.
+### Cálculos de negocio
 
-Ejemplo: `http://localhost:3000/images/surpluses/medialunas.jpg`.
+- `rescuePrice = originalPrice × (1 - discountPercentage / 100)` (redondeado a 2 decimales).
+- `totalAmount = quantity × unitPrice`.
+- `kgRescued = quantity × unitWeightKg`. En una reserva pendiente representa comida reservada; para el impacto ambiental solo se contabilizan reservas `RETIRADA`.
 
-## Seeds — Desarrollo y pruebas
+## Semana 6 — Dashboard y analítica
+
+Los tres endpoints son de solo lectura y requieren JWT válido de un usuario `ADMIN`. No requieren body. Se utilizan consultas de agregación de PostgreSQL mediante `prisma.$queryRaw`.
+
+### GET /api/dashboard/stats — Indicadores generales
+
+Respuesta `200 OK` de ejemplo con el seed demo y una base inicialmente sin reservas:
+
+```json
+{
+  "success": true,
+  "message": "Estadísticas obtenidas correctamente",
+  "data": {
+    "totalReservations": 100,
+    "totalPickedUp": 60,
+    "totalRevenue": 452900,
+    "totalKgRescued": 78.75,
+    "totalCo2Saved": 196.875,
+    "pickupRate": 60
+  }
+}
+```
+
+| Campo | Regla de cálculo |
+|---|---|
+| `totalReservations` | Cantidad de reservas de todos los estados |
+| `totalPickedUp` | Cantidad de reservas `RETIRADA` |
+| `totalRevenue` | Suma de `totalAmount` de las reservas `RETIRADA` (ARS; checkout simulado) |
+| `totalKgRescued` | Suma de `quantity × unitWeightKg` de las reservas `RETIRADA` |
+| `totalCo2Saved` | Kg rescatados × 2,5 (kg de CO₂e estimados) |
+| `pickupRate` | Reservas retiradas / total de reservas × 100 |
+
+Todos los campos son números. Si no existen reservas, los indicadores devuelven 0. La tasa de retiro incluye todos los estados en el denominador, incluso reservas pendientes y canceladas. El factor 2,5 de CO₂e es provisional y está pendiente de fundamentación por Data.
+
+### GET /api/dashboard/weekly — Gráfico semanal
+
+Devuelve los siete días de la semana actual, de lunes a domingo, en la zona horaria `America/Argentina/Buenos_Aires`. Se agrupa por `pickedUpAt` (fecha efectiva de retiro), únicamente para reservas `RETIRADA`. Los días sin retiros devuelven 0. No admite filtros de fecha por ahora.
+
+Respuesta `200 OK` de ejemplo (semana del 30/11/2026 al 06/12/2026):
+
+```json
+{
+  "success": true,
+  "message": "Estadísticas semanales obtenidas correctamente",
+  "data": [
+    { "date": "2026-11-30", "totalKgRescued": 5.25 },
+    { "date": "2026-12-01", "totalKgRescued": 3.5 },
+    { "date": "2026-12-02", "totalKgRescued": 0 },
+    { "date": "2026-12-03", "totalKgRescued": 0 },
+    { "date": "2026-12-04", "totalKgRescued": 0 },
+    { "date": "2026-12-05", "totalKgRescued": 0 },
+    { "date": "2026-12-06", "totalKgRescued": 0 }
+  ]
+}
+```
+
+### GET /api/dashboard/reservations — Detalle de reservas
+
+Query param opcional: `status`. Valores permitidos: `RETIRADA` (por defecto), `RESERVADA`, `CANCELADA`, `NO_RETIRADA`.
+
+Ejemplos:
+
+```http
+GET /api/dashboard/reservations
+GET /api/dashboard/reservations?status=RESERVADA
+GET /api/dashboard/reservations?status=CANCELADA
+GET /api/dashboard/reservations?status=NO_RETIRADA
+```
+
+Respuesta `200 OK` de ejemplo:
+
+```json
+{
+  "success": true,
+  "message": "Reservas obtenidas correctamente",
+  "data": [
+    {
+      "id": "f4f05c4c-e474-4a61-8382-0bed6943e3f2",
+      "date": "2026-12-01",
+      "foodName": "Pack de medialunas",
+      "weightKg": 0.5,
+      "status": "RETIRADA"
+    }
+  ]
+}
+```
+
+- `date` corresponde a la creación de la reserva (`createdAt`), en horario argentino, con formato `YYYY-MM-DD`.
+- `foodName` corresponde al nombre del excedente; `weightKg` es el peso total de las unidades reservadas, no necesariamente rescatadas.
+- Máximo de 100 registros, ordenados por fecha de creación descendente, sin paginación. Si no hay coincidencias, devuelve `data: []`.
+- Estado inválido: `400 Bad Request`, con mensaje `Estado de reserva inválido`.
+- Sin token o con token inválido: `401 Unauthorized`. Token CLIENTE válido: `403 Forbidden`.
+
+## Seed de demostración — Desarrollo y pruebas
+
+El seed original `prisma/seed.js` se conserva. El nuevo `prisma/seed.demo.js` agrega datos para Frontend, Data y QA sin borrar los datos existentes.
 
 Con PostgreSQL local iniciado, migraciones aplicadas y Prisma Client generado, ejecutar desde `backend`:
 
 ```bash
-node prisma/seed.js
 node prisma/seed.demo.js
-npm run dev
 ```
 
-| Datos | Seed básico | Seed demo | Total inicial |
-|---|---:|---:|---:|
-| Administradores | 1 | 0 | 1 |
-| Clientes | 0 | 10 | 10 |
-| Restaurantes | 1 | 5 | 6 |
-| Excedentes | 1 | 20 | 21 |
-| Reservas | 0 | 100 | 100 |
+Solo ejecutar con `NODE_ENV=development` y `DATABASE_URL` apuntando a PostgreSQL local (`localhost` o `127.0.0.1`). No utilizar en producción ni en bases compartidas. El script usa una transacción y detecta si los datos demo ya se cargaron.
 
-El seed demo utiliza una transacción y detecta si los datos ya fueron cargados. No borra registros existentes. Solo ejecutar con `NODE_ENV=development` y `DATABASE_URL` apuntando a PostgreSQL local (`localhost` o `127.0.0.1`). No utilizar en producción ni en bases compartidas.
+| Datos nuevos | Cantidad |
+|---|---:|
+| Clientes | 10 |
+| Restaurantes | 5 |
+| Excedentes | 20 |
+| Reservas | 100 |
 
-Distribución inicial: 60 `RETIRADA`, 20 `RESERVADA`, 10 `CANCELADA` y 10 `NO_RETIRADA`. Los excedentes históricos permanecen en la base de datos; el catálogo solo muestra los vigentes. Las reservas pendientes se generan con vencimientos futuros, pero el job las procesará cuando corresponda. Los seeds no renuevan automáticamente los datos al volver a ejecutarse.
+Distribución de reservas: 60 `RETIRADA`, 20 `RESERVADA`, 10 `CANCELADA` y 10 `NO_RETIRADA`.
 
-### Credenciales locales de prueba
+Cliente de prueba local: `demo.cliente1@ecobite.test` (hasta `demo.cliente10@ecobite.test`), contraseña `Cliente12345`. El administrador utiliza las credenciales de su `.env` y se crea mediante el seed original.
 
-| Rol | Email | Contraseña |
-|---|---|---|
-| ADMIN | Valor de `ADMIN_EMAIL` | Valor de `ADMIN_PASSWORD` |
-| CLIENTE | `sofia.martinez@ecobite.com` | `Cliente12345` |
-| CLIENTE | `martin.fernandez@ecobite.com` | `Cliente12345` |
-| CLIENTE | `valentina.gomez@ecobite.com` | `Cliente12345` |
+Los resultados de `/dashboard/stats` del ejemplo fueron verificados con Postman y DBeaver sobre una base inicialmente sin reservas. Los datos semanales dependen de la fecha de ejecución del seed. Si ya existen otras reservas, los totales pueden variar.
 
-Los diez clientes ficticios utilizan la misma contraseña de prueba. No usar estas credenciales en producción ni enviar correos a estas direcciones. Los emails se generan con dominio `.com` para ser compatibles con la validación Joi.
+Para comprobar la distribución en DBeaver:
+
+```sql
+SELECT status, COUNT(*) AS total
+FROM reservations
+GROUP BY status
+ORDER BY status;
+```
+
+Los estados `CANCELADA` y `NO_RETIRADA` se cargan como datos simulados: sus transiciones, la devolución de stock por cancelación y la actualización automática por vencimiento aún no están implementadas. No se registran eventos de carritos abandonados.
+
+## Respuestas HTTP
+
+Formato habitual: `{ "success": true, "message": "...", "data": {} }`. Los errores incluyen `success: false`, `message` y, en validaciones Joi, `errors`.
+
+| Código | Significado |
+|---|---|
+| 200 / 201 | Operación exitosa / recurso creado |
+| 400 | Datos inválidos o regla de negocio incumplida |
+| 401 | Token ausente, inválido o expirado |
+| 403 | Rol sin permisos |
+| 404 | Recurso inexistente |
+| 409 | Conflicto: stock insuficiente, estado incompatible o duplicado |
+| 500 | Error interno |
 
 ## Arquitectura y base de datos
 
 ```text
 backend/
-├── prisma/
-│   ├── schema.prisma
-│   ├── migrations/
-│   ├── seed.js
-│   └── seed.demo.js
-├── public/
-│   └── images/
-│       └── surpluses/  # Imágenes estáticas
+├── prisma/           # Schema, migraciones, seed.js y seed.demo.js
 ├── src/
 │   ├── config/       # Prisma
-│   ├── jobs/
-│   │   └── reservationExpiration.job.js
 │   ├── controllers/  # Health
 │   ├── middlewares/  # JWT, roles y Joi
-│   ├── modules/
-│   │   ├── users/
-│   │   ├── restaurants/
-│   │   ├── surpluses/
-│   │   ├── orders/
-│   │   └── dashboard/
+│   ├── modules/      # users, restaurants, surpluses, orders, dashboard
 │   ├── routes/       # Health
 │   ├── utils/        # ResponseHelper
 │   ├── api.routes.js
 │   └── app.js
 ├── index.js
-├── docker-compose.yml
-├── package.json
-├── .env.example
-└── README.md
+└── docker-compose.yml
 ```
 
 Modelos Prisma: `User`, `Restaurant`, `Surplus` y `Reservation`. Cada usuario puede tener varias reservas; cada restaurante, varios excedentes; cada excedente, varias reservas. El módulo Orders utiliza `Reservation`, sin agregar una tabla de pedidos.
 
-### Diagrama Entidad-Relación (DER)
+## Estado del desarrollo
 
-El modelo incluye cuatro entidades y sus relaciones, con `Surplus.storageType`, `Surplus.preparedAt` (opcional), `Surplus.expiresAt` y `Reservation.expiresAt`, además del índice compuesto de estado y vencimiento de reservas.
+- Semanas 2–3: configuración, base de datos, catálogo y registro.
+- Semana 4: autenticación JWT, roles y perfil de usuario.
+- Semana 5: creación de excedentes, descuentos, reservas, control de stock y confirmación de retiro. Pruebas funcionales en Postman y DBeaver.
 
-![DER EcoBite](../docs/DER-EcoBite.png)
-
-## Alcance y consideraciones operativas
-
-- El flujo principal comprende catálogo, registro e inicio de sesión, reserva, retiro mediante código y dashboard de impacto.
-- El alta de excedentes está disponible mediante API para el administrador. La carga inicial de restaurantes y excedentes se realiza mediante los seeds; los formularios web de administración no forman parte del MVP.
-- Las cancelaciones se representan en los datos de prueba; no se expone un endpoint de cancelación en esta versión. No se incluye delivery ni seguimiento de carritos abandonados.
-- La ejecución del job depende de que el servidor permanezca activo. Las pruebas de concurrencia y la integración completa con Frontend requieren validación adicional.
-- Las instrucciones de este documento corresponden a la ejecución local. No se presupone una API desplegada en la nube.
+- Semana 6: módulo Dashboard, tres endpoints de analítica protegidos, seed demo y validación funcional con Postman y consultas SQL en DBeaver. Sin cambios en el DER ni nuevas migraciones.
 
 ## Responsable
 
