@@ -23,13 +23,6 @@ enum ReservationStatus {
   CANCELADA
 }
 
-enum StorageType {
-  AMBIENTE
-  CALIENTE
-  REFRIGERADO
-  CONGELADO
-}
-
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   name         String   @db.VarChar(100)
@@ -66,16 +59,10 @@ model Surplus {
   weightKg          Decimal  @map("weight_kg") @db.Decimal(10, 3)
   originalPrice     Decimal  @map("original_price") @db.Decimal(12, 2)
   rescuePrice       Decimal  @map("rescue_price") @db.Decimal(12, 2)
-
-  // Conservación y vencimiento del alimento
-  storageType StorageType @map("storage_type")
-  preparedAt  DateTime?   @map("prepared_at") @db.Timestamptz(6)
-  expiresAt   DateTime    @map("expires_at") @db.Timestamptz(6)
-
-  date        DateTime @db.Date
-  pickupFrom  DateTime @map("pickup_from") @db.Time(0)
-  pickupUntil DateTime @map("pickup_until") @db.Time(0)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  date              DateTime @db.Date
+  pickupFrom        DateTime @map("pickup_from") @db.Time(0)
+  pickupUntil       DateTime @map("pickup_until") @db.Time(0)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   restaurant   Restaurant    @relation(fields: [restaurantId], references: [id])
   reservations Reservation[]
@@ -93,16 +80,11 @@ model Reservation {
   totalAmount  Decimal           @map("total_amount") @db.Decimal(12, 2)
   pickupCode   String            @unique @map("pickup_code") @db.VarChar(20)
   status       ReservationStatus @default(RESERVADA)
-
-  // Vencimiento de la reserva
-  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
-
-  pickedUpAt DateTime? @map("picked_up_at") @db.Timestamptz(6)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  pickedUpAt   DateTime?         @map("picked_up_at") @db.Timestamptz(6)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user    User    @relation(fields: [userId], references: [id])
   surplus Surplus @relation(fields: [surplusId], references: [id])
 
-  @@index([status, expiresAt])
   @@map("reservations")
 }

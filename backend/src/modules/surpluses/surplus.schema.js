@@ -15,28 +15,6 @@ export const createSurplusSchema = Joi.object({
         .trim()
         .max(30)
         .optional(),
-        
-    storageType: Joi.string()
-        .valid(
-            "AMBIENTE",
-            "CALIENTE",
-            "REFRIGERADO",
-            "CONGELADO"
-        )
-        .required(),
-
-    preparedAt: Joi.string()
-        .isoDate()
-        .pattern(/T.*(Z|[+-]\d{2}:\d{2})$/)
-        .strict()
-        .optional()
-        .allow(null),
-
-    expiresAt: Joi.string()
-        .isoDate()
-        .pattern(/T.*(Z|[+-]\d{2}:\d{2})$/)
-        .strict()
-        .required(),
 
     quantityAvailable: Joi.number()
         .integer()
