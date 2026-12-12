@@ -28,7 +28,8 @@ function StatCardContainer() {
         <StatCard
           key={key}
           title={title}
-          value={format(stats[key])}
+          value={stats[key]}
+          format={format}
           unit={unit}
         />
       ))}

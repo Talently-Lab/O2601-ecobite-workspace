@@ -5,12 +5,9 @@
 }
 
 .product-card-container__grid {
-  /* Flexbox con wrap natural idéntico al contenedor de restaurantes */
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 20px;
-  justify-content: flex-start;
   align-items: stretch;
 }
 

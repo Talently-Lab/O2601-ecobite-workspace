@@ -1,8 +1,4 @@
 .product-card {
-  /* Flex item: crece fluidamente entre 220px y 320px para alojar cómodamente el footer con controles */
-  flex: 1 1 220px;
-  min-width: 220px;
-  max-width: 320px;
   width: 100%;
   box-sizing: border-box;
 

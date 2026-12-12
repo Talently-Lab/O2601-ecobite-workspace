@@ -15,8 +15,8 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
   const role = useAuthStore((state) => state.role);
   const logout = useAuthStore((state) => state.logout);
 
-  const displayLocation =
-    role?.toLowerCase() === "admin" ? "ADMIN" : location;
+  const isAdmin = role?.toLowerCase() === "admin";
+  const displayLocation = isAdmin ? "ir a panel de administración" : location;
 
 
   const toggleMenu = () => {
@@ -81,10 +81,22 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
         </div>
 
         {/* elemento: ubicación */}
-        <div className="navbar__location" title={displayLocation}>
-          <i className="fa-solid fa-location-dot navbar__location-icon"></i>
-          <span className="navbar__location-text">{displayLocation}</span>
-        </div>
+        {isAdmin ? (
+          <button
+            type="button"
+            className="navbar__location navbar__location--clickable"
+            title={"displayLocation"}
+            onClick={() => navigate("/admin/dashboard")}
+          >
+            <i className="fa-solid fa-location-dot navbar__location-icon"></i>
+            <span className="navbar__location-text">{displayLocation}</span>
+          </button>
+        ) : (
+          <div className="navbar__location" title={displayLocation}>
+            <i className="fa-solid fa-location-dot navbar__location-icon"></i>
+            <span className="navbar__location-text">{displayLocation}</span>
+          </div>
+        )}
 
         {/* Botón de Carrito Desktop */}
         <button
@@ -141,7 +153,12 @@ function Navbar({ location = "Av. Cabildo 1500, CABA" }) {
               type="button"
               className="navbar__dropdown-item"
               title={displayLocation}
-              onClick={closeMenu}
+              onClick={() => {
+                closeMenu();
+                if (isAdmin) {
+                  navigate("/admin/dashboard");
+                }
+              }}
             >
               <i className="fa-solid fa-location-dot navbar__dropdown-icon"></i>
               <span className="navbar__dropdown-text">{displayLocation}</span>

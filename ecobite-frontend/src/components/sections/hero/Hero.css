@@ -34,7 +34,7 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 769px) {
   .hero_content {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -45,7 +45,6 @@
   }
 
   .hero_izquierda {
-    grid-column: 1;
-    grid-row: 2;
+    display: none;
   }
 }
