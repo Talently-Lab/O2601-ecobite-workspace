@@ -13,6 +13,7 @@ import Details from "./pages/Details";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import CreateSurpluses from "./pages/CreateSurpluses";
 import AdminRoute from "./components/auth/AdminRoute";
 import LoadingOverlay from "./components/layout/spinner/LoadingOverlay";
 import AApruebas from "./pages/AAPruebas";
@@ -49,6 +50,7 @@ function App() {
           }
         >
           <Route path="/admin/dashboard" element={<Dashboard />} />
+          <Route path="/admin/inventario" element={<CreateSurpluses />} />
         </Route>
 
 
