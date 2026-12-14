@@ -169,15 +169,20 @@ function calculateExpiration(
 
 async function main() {
 
-    // Seguridad: ejecutar únicamente en desarrollo local
+    // Seguridad: permitir datos demo únicamente con autorización explícita
     const databaseUrl = new URL(process.env.DATABASE_URL);
 
-    if (
-        process.env.NODE_ENV !== "development" ||
-        !["localhost", "127.0.0.1"].includes(databaseUrl.hostname)
-    ) {
+    const isLocalDevelopment =
+        process.env.NODE_ENV === "development" &&
+        ["localhost", "127.0.0.1"].includes(databaseUrl.hostname);
+
+    const isAuthorizedDemo =
+        process.env.ALLOW_DEMO_SEED === "true" &&
+        databaseUrl.hostname.endsWith(".pooler.supabase.com");
+
+    if (!isLocalDevelopment && !isAuthorizedDemo) {
         throw new Error(
-            "El seed demo solo puede ejecutarse en desarrollo local"
+            "No está autorizada la ejecución del seed demo"
         );
     }
 
