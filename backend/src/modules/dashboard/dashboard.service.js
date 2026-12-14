@@ -97,7 +97,7 @@ export const getWeeklyStats = async () => {
 };
 
 // Obtener el detalle de las reservas del dashboard
-export const getReservations = async (status = "RETIRADA") => {
+export const getReservations = async (status = "ALL") => {
 
     const reservations = await prisma.$queryRaw`
         SELECT
@@ -120,7 +120,7 @@ export const getReservations = async (status = "RETIRADA") => {
         INNER JOIN surpluses s
             ON r.surplus_id = s.id
 
-        WHERE r.status::text = ${status}
+        WHERE (${status} = 'ALL' OR r.status::text = ${status})
 
         ORDER BY r.created_at DESC, r.id DESC
 
