@@ -2,6 +2,17 @@
 
 API REST de EcoBite, proyecto colaborativo de Talently Lab orientado al rescate de excedentes alimentarios. Los clientes reservan comida a precio reducido y la retiran en el local mediante un código, sin delivery. La métrica principal es la cantidad de kg de comida rescatada.
 
+## Ambiente publicado (demo)
+
+- **Frontend (Vercel):** https://o2601-ecobite.vercel.app/
+- **Backend (Render):** https://o2601-ecobite-workspace.onrender.com
+- **Base de la API REST:** `https://o2601-ecobite-workspace.onrender.com/api`
+- **PostgreSQL:** Supabase, región East US (North Virginia).
+
+Verificaciones del backend publicado: [Estado de la API](https://o2601-ecobite-workspace.onrender.com/health), [Conexión a PostgreSQL](https://o2601-ecobite-workspace.onrender.com/health/db) y [Catálogo](https://o2601-ecobite-workspace.onrender.com/api/surpluses). La ruta raíz `/` no está definida y puede devolver 404.
+
+El ambiente remoto contiene datos ficticios para la demostración y QA. La integración completa con el frontend queda sujeta a las pruebas finales.
+
 ## Funcionalidades principales
 
 - Catálogo de excedentes alimentarios a precio reducido, con imágenes y horarios de retiro.
@@ -15,7 +26,7 @@ API REST de EcoBite, proyecto colaborativo de Talently Lab orientado al rescate 
 
 | Componente | Tecnología |
 |---|---|
-| Runtime y lenguaje | Node.js 22.12+ (rama 22), JavaScript (ES Modules) |
+| Runtime y lenguaje | Node.js 22.12+ (rama 22 en local; 24.24.0 observado en Render), JavaScript (ES Modules) |
 | API REST | Express 5 |
 | Persistencia | PostgreSQL 17, Prisma ORM 7, adaptador `@prisma/adapter-pg` |
 | Entorno local | Docker y Docker Compose |
@@ -23,6 +34,9 @@ API REST de EcoBite, proyecto colaborativo de Talently Lab orientado al rescate 
 | Validaciones | Joi |
 | Configuración y middleware | dotenv, CORS, Morgan |
 | Pruebas manuales | Postman y DBeaver |
+| Hosting de API | Render (Web Service, Free) |
+| Base de datos remota | Supabase (PostgreSQL) |
+| Hosting de frontend | Vercel |
 
 ## Instalación y ejecución
 
@@ -39,10 +53,10 @@ Clonar mediante Git:
 ```bash
 git clone https://github.com/Talently-Lab/O2601-ecobite-workspace.git
 cd O2601-ecobite-workspace/backend
-npm install
+npm ci
 ```
 
-Alternativamente, descargar el ZIP desde [el repositorio de GitHub](https://github.com/Talently-Lab/O2601-ecobite-workspace) mediante **Code → Download ZIP**, descomprimirlo, abrir la carpeta `backend` en la terminal y ejecutar `npm install`. Utilizar una versión del repositorio que incluya las funcionalidades descritas en este documento.
+Alternativamente, descargar el ZIP desde [el repositorio de GitHub](https://github.com/Talently-Lab/O2601-ecobite-workspace) mediante **Code → Download ZIP**, descomprimirlo, abrir la carpeta `backend` en la terminal y ejecutar `npm ci`. Utilizar una versión del repositorio que incluya las funcionalidades descritas en este documento.
 
 ### 3. Configurar las variables de entorno
 
@@ -76,6 +90,8 @@ ADMIN_PASSWORD=tu_password_segura_de_al_menos_10_caracteres
 
 RESERVATION_EXPIRATION_HOURS=3
 BASE_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5173
+ALLOW_DEMO_SEED=false
 ```
 
 La contraseña de PostgreSQL debe coincidir en ambas variables. No subir `.env` a GitHub. Para generar una clave JWT segura:
@@ -90,8 +106,8 @@ Con Docker Desktop iniciado, ejecutar desde `backend`:
 
 ```bash
 docker compose up -d
-npx prisma migrate deploy
-npx prisma generate
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
 ```
 
 ### 5. Cargar datos iniciales
@@ -115,6 +131,136 @@ npm run dev
 **URL local:** `http://localhost:3000`. Para iniciar sin modo watch: `npm start`.
 
 Comprobar la disponibilidad de la API mediante `GET http://localhost:3000/health` y la conexión a la base de datos mediante `GET http://localhost:3000/health/db`.
+
+## Deploy — Render y Supabase
+
+### 1. Arquitectura y ambientes
+
+```text
+Frontend (React + Vite / Vercel)
+             | HTTPS / REST / JWT
+             v
+Backend (Node.js + Express / Render)
+             | Prisma / PostgreSQL
+             v
+Base de datos (Supabase)
+```
+
+| Ambiente | Backend | PostgreSQL | Variables |
+|---|---|---|---|
+| Desarrollo | localhost:3000 | Docker local | `backend/.env` |
+| Demo publicado | Render | Supabase | Render → Environment |
+
+Mantener las credenciales y datos de ambos ambientes separados. No versionar `.env` ni las cadenas de conexión reales.
+
+### 2. Preparar PostgreSQL en Supabase
+
+1. Crear un proyecto PostgreSQL (plan Free). Para este proyecto se seleccionó East US (North Virginia).
+2. En **Connect → Direct → Session pooler**, seleccionar URI (puerto 5432). Se usa el pooler compatible con IPv4. La Data API de Supabase no es necesaria porque Express y Prisma gestionan el acceso.
+3. Obtener la cadena de conexión y sustituir el marcador de contraseña. Codificar los caracteres especiales de la contraseña cuando corresponda.
+4. Desde `backend`, configurar temporalmente `DATABASE_URL` para la base remota y verificar el destino antes de migrar:
+
+```bash
+npx prisma migrate status --config prisma7.config.ts
+npx prisma migrate deploy --config prisma7.config.ts
+```
+
+5. Verificar en Supabase las tablas `users`, `restaurants`, `surpluses`, `reservations` y `_prisma_migrations`. Las migraciones crean la estructura; no copian los registros de la base local.
+
+### 3. Configurar el Web Service en Render
+
+| Campo | Valor |
+|---|---|
+| Repositorio | `Talently-Lab/O2601-ecobite-workspace` |
+| Servicio | `O2601-ecobite-workspace` |
+| Branch | `main` |
+| Language | Node |
+| Region | Virginia (US East) |
+| Root Directory | `backend/` |
+| Build Command | `npm ci && npx prisma generate --config prisma7.config.ts` |
+| Start Command | `npm start` |
+| Instance Type | Free |
+| Health Check Path | `/health` |
+| Pre-Deploy Command | Vacío |
+| Auto-Deploy | On Commit |
+| Build Filters | Sin filtros adicionales |
+
+El primer despliegue se realizó con las migraciones previamente aplicadas. El build actual **no aplica migraciones nuevas**: si el esquema cambia, coordinar y ejecutar `prisma migrate deploy --config prisma7.config.ts` contra la base remota antes de desplegar código que dependa de esos cambios. No ejecutar `migrate dev` ni `migrate reset` sobre la base compartida.
+
+### 4. Variables de entorno en Render
+
+Configurar en **Environment → Environment Variables** (valores ilustrativos, sin secretos reales):
+
+```env
+NODE_ENV=production
+DATABASE_URL=URI_PRIVADA_DE_SUPABASE
+JWT_SECRET=CLAVE_ALEATORIA_PRIVADA
+JWT_EXPIRES_IN=1h
+ADMIN_NAME="Administrador EcoBite"
+ADMIN_EMAIL=admin@ecobite.com
+ADMIN_PASSWORD=CONTRASENA_PRIVADA
+RESERVATION_EXPIRATION_HOURS=3
+BASE_URL=https://o2601-ecobite-workspace.onrender.com
+FRONTEND_URL=https://o2601-ecobite.vercel.app
+```
+
+Render proporciona `PORT` automáticamente. `POSTGRES_PASSWORD` corresponde al entorno Docker local. No habilitar `ALLOW_DEMO_SEED` en Render; las cargas de datos son operaciones manuales y puntuales. Las variables `ADMIN_*` se utilizan al ejecutar el seed inicial, no crean ni actualizan por sí solas la cuenta de administrador existente.
+
+### 5. CORS e integración con Frontend
+
+La configuración prevista en `src/app.js` para la rama de deploy es:
+
+```javascript
+app.use(cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173"
+}));
+```
+
+En local se autoriza `http://localhost:5173`; en Render, el origen del frontend publicado. El cambio entra en vigor en Render al incorporar el código a `main` y completar el deploy. CORS controla el acceso de aplicaciones web desde el navegador; no sustituye la autenticación JWT ni la autorización por roles.
+
+En Vercel, configurar la variable de entorno del frontend y volver a desplegarlo:
+
+```env
+VITE_API_URL=https://o2601-ecobite-workspace.onrender.com/api
+```
+
+El cliente Axios del frontend utiliza `VITE_API_URL` y añade el encabezado `Authorization` cuando existe un token. No colocar `DATABASE_URL`, `JWT_SECRET` ni credenciales de administrador en variables `VITE_*`.
+
+### 6. Carga inicial del ambiente demo remoto
+
+Una vez aplicadas las migraciones y disponible la URL definitiva del backend, utilizar una terminal local desde `backend`. Configurar temporalmente en `.env` la conexión de Supabase, la URL pública de Render, las credenciales privadas del administrador y el plazo de vencimiento de reservas.
+
+```bash
+npx prisma generate --config prisma7.config.ts
+node prisma/seed.js
+```
+
+Para cargar datos ficticios adicionales en la base dedicada a la demo, habilitar temporalmente `ALLOW_DEMO_SEED=true` en el `.env` local y ejecutar:
+
+```bash
+node prisma/seed.demo.js
+```
+
+La excepción incorporada en la rama de deploy permite el seed remoto cuando la autorización explícita está activa y el host termina en `.pooler.supabase.com`. Esta comprobación no distingue entre proyectos Supabase: verificar manualmente que la URI corresponda exclusivamente a la base de demostración autorizada. No utilizar datos reales ni habilitar esta excepción en un entorno con usuarios reales. Al finalizar, volver a `ALLOW_DEMO_SEED=false` y restaurar la conexión PostgreSQL local, `NODE_ENV=development`, `BASE_URL=http://localhost:3000` y `FRONTEND_URL=http://localhost:5173`. No hace falta repetir la carga en cada deploy.
+
+### 7. Flujo de publicación y verificación
+
+Trabajar en una rama de funcionalidad, abrir Pull Request a `dev` y luego integrar `dev` en `main`. Render despliega automáticamente los cambios de backend de `main`.
+
+Pruebas básicas después de cada despliegue:
+
+- `GET /health`: estado de la API.
+- `GET /health/db`: conexión a PostgreSQL.
+- `GET /api/restaurants` y `GET /api/surpluses`: catálogo.
+- `GET /images/surpluses/medialunas.jpg`: imagen estática.
+- Login de cliente y administrador, validación de permisos, creación de reserva, confirmación de retiro y dashboard: verificar con Postman y Frontend/QA.
+
+### 8. Limitaciones del ambiente gratuito
+
+- Render Free puede suspender el servicio por inactividad; la primera solicitud posterior puede demorar 50 segundos o más, según el aviso del panel de Render.
+- El job periódico de vencimientos no se ejecuta mientras el proceso esté suspendido. Se retoma al iniciar el servidor. No constituye un scheduler de ejecución continua.
+- Supabase Free está sujeto a límites y posibles pausas por inactividad. Verificar el estado de ambos servicios antes de la demo.
+- Los datos de prueba tienen fechas relativas al momento de carga y no se renuevan automáticamente; crear nuevos excedentes vigentes para futuras pruebas cuando corresponda.
 
 ## Endpoints disponibles
 
@@ -197,11 +343,11 @@ npm run dev
 | Excedentes | 1 | 20 | 21 |
 | Reservas | 0 | 100 | 100 |
 
-El seed demo utiliza una transacción y detecta si los datos ya fueron cargados. No borra registros existentes. Solo ejecutar con `NODE_ENV=development` y `DATABASE_URL` apuntando a PostgreSQL local (`localhost` o `127.0.0.1`). No utilizar en producción ni en bases compartidas.
+El seed demo utiliza una transacción y detecta si los datos ya fueron cargados. No borra registros existentes. Por defecto, solo se permite con `NODE_ENV=development` y `DATABASE_URL` apuntando a PostgreSQL local (`localhost` o `127.0.0.1`). La excepción explícita para el ambiente remoto de demostración se explica en la sección de deploy. Nunca ejecutar sobre bases con usuarios reales.
 
 Distribución inicial: 60 `RETIRADA`, 20 `RESERVADA`, 10 `CANCELADA` y 10 `NO_RETIRADA`. Los excedentes históricos permanecen en la base de datos; el catálogo solo muestra los vigentes. Las reservas pendientes se generan con vencimientos futuros, pero el job las procesará cuando corresponda. Los seeds no renuevan automáticamente los datos al volver a ejecutarse.
 
-### Credenciales locales de prueba
+### Credenciales de prueba (local y demo)
 
 | Rol | Email | Contraseña |
 |---|---|---|
@@ -210,7 +356,7 @@ Distribución inicial: 60 `RETIRADA`, 20 `RESERVADA`, 10 `CANCELADA` y 10 `NO_RE
 | CLIENTE | `martin.fernandez@ecobite.com` | `Cliente12345` |
 | CLIENTE | `valentina.gomez@ecobite.com` | `Cliente12345` |
 
-Los diez clientes ficticios utilizan la misma contraseña de prueba. No usar estas credenciales en producción ni enviar correos a estas direcciones. Los emails se generan con dominio `.com` para ser compatibles con la validación Joi.
+Los diez clientes ficticios utilizan la misma contraseña de prueba. Solo utilizar estas credenciales ficticias en desarrollo y en el ambiente dedicado a la demo; no utilizarlas con usuarios reales ni enviar correos a estas direcciones. Los códigos de retiro generados por el seed demo son predecibles. La contraseña real del administrador no se documenta ni se comparte públicamente. Los emails se generan con dominio `.com` para ser compatibles con la validación Joi.
 
 ## Arquitectura y base de datos
 
@@ -243,6 +389,7 @@ backend/
 ├── index.js
 ├── docker-compose.yml
 ├── package.json
+├── prisma7.config.ts
 ├── .env.example
 └── README.md
 ```
@@ -261,7 +408,7 @@ El modelo incluye cuatro entidades y sus relaciones, con `Surplus.storageType`, 
 - El alta de excedentes está disponible mediante API para el administrador. La carga inicial de restaurantes y excedentes se realiza mediante los seeds; los formularios web de administración no forman parte del MVP.
 - Las cancelaciones se representan en los datos de prueba; no se expone un endpoint de cancelación en esta versión. No se incluye delivery ni seguimiento de carritos abandonados.
 - La ejecución del job depende de que el servidor permanezca activo. Las pruebas de concurrencia y la integración completa con Frontend requieren validación adicional.
-- Las instrucciones de este documento corresponden a la ejecución local. No se presupone una API desplegada en la nube.
+- El backend remoto, la conexión a Supabase, el catálogo inicial y las imágenes estáticas fueron comprobados durante el deploy. La carga demo finalizó correctamente. Queda pendiente validar el flujo completo desde Vercel, los permisos y las reservas de extremo a extremo.
 
 ## Responsable
 
