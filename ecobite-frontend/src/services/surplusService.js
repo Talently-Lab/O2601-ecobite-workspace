@@ -21,7 +21,18 @@ export const getProductoById = async (id) => {
   }
 };
 
+export const createSurplus = async (surplusData) => {
+  try {
+    const response = await api.post("/surpluses", surplusData);
+    return response.data;
+  } catch (error) {
+    console.error("Error al crear el excedente:", error);
+    throw error;
+  }
+};
+
 export default {
   getProductos,
   getProductoById,
+  createSurplus,
 };

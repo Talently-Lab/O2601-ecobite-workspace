@@ -12,11 +12,12 @@ Está pensada para que cualquier integrante del equipo —incluso sin experienci
 - **Zustand**: manejo de estado global (sesión del usuario, carrito de compras y estado de la interfaz).
 - **Axios**: cliente HTTP para comunicarse con el Backend.
 - **CSS nativo**: estilos con variables globales (`variables.css` y `global.css`).
+- **Librerías de UI y utilidades**: `react-datepicker` y `date-fns` (selectores de fecha y hora en español), `react-countup` (animación numérica en métricas).
 - **FontAwesome** (íconos) y **Google Fonts** (*Plus Jakarta Sans*).
 
 ---
 
-## Etapa 1: Conexión a GitHub, instalación inicial y actualizaciones
+## Semana 1: Conexión a GitHub, instalación inicial y actualizaciones
 
 ### 1.1 Requisitos previos (solo la primera vez)
 1. **Instalar Node.js** (versión 20 o superior): descárgalo desde [nodejs.org](https://nodejs.org/) e instálalo con las opciones por defecto. Esto también instala `npm` (el gestor de paquetes).
@@ -74,7 +75,7 @@ npm run dev
 
 ---
 
-## Etapa 2: Páginas principales y estilos globales
+## Semana 2: Páginas principales y estilos globales
 
 ### 2.1 Navegación y páginas con contenido (`src/App.jsx`)
 El archivo `src/App.jsx` define todas las rutas de la aplicación usando `BrowserRouter` y `Routes`.  
@@ -88,6 +89,7 @@ Las páginas principales activas y con contenido real son:
 | `/login` | `Login.jsx` | Formulario de inicio de sesión. |
 | `/registro` | `Register.jsx` | Formulario de registro de nuevos usuarios. |
 | `/admin/dashboard` | `Dashboard.jsx` | Panel de administración (protegido, solo para rol `admin`). |
+| `/admin/inventario` | `CreateSurpluses.jsx` | Formulario de administración para crear nuevos excedentes (protegido, rol `admin`). |
 
 
 
@@ -98,7 +100,7 @@ Para mantener una apariencia uniforme en toda la web, los estilos base se centra
 
 ---
 
-## Etapa 3: Layout global y conexión al Backend
+## Semana 3: Layout global y conexión al Backend
 
 ### 3.1 Componentes de Layout (`src/components/layout/`)
 El diseño general de las páginas públicas se organiza mediante `MainLayout.jsx`, que envuelve cada vista (`<Outlet />`) con:
@@ -115,7 +117,7 @@ Todas las peticiones al servidor se realizan con **Axios**:
 
 ---
 
-## Etapa 4: Formularios de registro, login y contexto de sesión
+## Semana 4: Formularios de registro, login y contexto de sesión
 
 ### 4.1 Formularios (`Login.jsx` y `Register.jsx`)
 - **`src/pages/Register.jsx`**: Envía los datos del nuevo usuario (`name`, `email`, `password`) a través de `registerUser()` en `authService.js` (`POST /api/users/register`).
@@ -129,7 +131,7 @@ La sesión se administra en `useAuthStore` usando **Zustand** con persistencia e
 
 ---
 
-## Etapa 5: Flujo del Carrito (`cartStore`) y `CartDrawer`
+## Semana 5: Flujo del Carrito (`cartStore`) y `CartDrawer`
 
 ### 5.1 Funciones del carrito (`src/stores/cartStore.js`)
 El carrito usa **Zustand** con persistencia en `localStorage` (`"cart-storage"`). Sus funciones principales son:
@@ -148,7 +150,7 @@ El carrito usa **Zustand** con persistencia en `localStorage` (`"cart-storage"`)
 
 ---
 
-## Etapa 6: Dashboard de Administrador
+## Semana 6: Dashboard de Administrador
 
 ### 6.1 Control de acceso por rol (`src/components/auth/AdminRoute.jsx`)
 La ruta `/admin/dashboard` está envuelta por el componente `AdminRoute`.  
@@ -160,17 +162,25 @@ Si no cumple ambas condiciones, bloquea el acceso y muestra una pantalla de **Er
 
 ### 6.2 Extracción de datos y endpoints (`src/services/dashboardService.js`)
 El panel (`AdminLayout.jsx` + `Dashboard.jsx`) consulta tres endpoints del Backend mediante `dashboardService.js`:
-1. **`GET /api/dashboard/stats`** (`getStats`): Obtiene las métricas generales mostradas en las tarjetas (`StatCardContainer`).
+1. **`GET /api/dashboard/stats`** (`getStats`): Obtiene las métricas generales mostradas en las tarjetas (`StatCardContainer`, con animación numérica usando `react-countup`).
 2. **`GET /api/dashboard/weekly`** (`getWeekly`): Obtiene los datos semanales de kilogramos rescatados para el gráfico de barras (`ChartContainer` / `Chart`).
-3. **`GET /api/dashboard/reservations`** (`getReservations`): Obtiene el listado de reservas para mostrar y filtrar por estado en la tabla (`ReservationsTableContainer` / `ReservationsTable`).
+3. **`GET /api/dashboard/reservations`** (`getReservations`): Obtiene el listado de reservas para mostrar, ordenar y filtrar por estado en la tabla (`ReservationsTableContainer` / `ReservationsTable`).
+
+### 6.3 Creación de excedentes (`/admin/inventario` — `CreateSurpluses.jsx`)
+Dentro del mismo entorno protegido (`AdminRoute` + `AdminLayout`), la ruta `/admin/inventario` permite al administrador registrar nuevos productos excedentes:
+- Carga la lista de restaurantes mediante `getRestaurants()` (`restaurantService.js`).
+- Utiliza **`react-datepicker`** junto con **`date-fns`** (en español) para seleccionar fechas y horas de preparación y vencimiento.
+- Envía el nuevo excedente al Backend mediante `api.js`.
 
 ---
 
-## Etapa 7: Archivos necesarios para Deploy en Vercel
+## Semana 7: Archivos necesarios para Deploy en Vercel
 
-Para publicar el frontend en **Vercel** de forma limpia, estos son los archivos clave que contienen la configuración necesaria (no es necesario modificarlos salvo que cambie la URL del Backend):
+Para publicar el frontend en **Vercel** de forma limpia, estos son los archivos clave que contienen la configuración necesaria 
 
 1. **`vercel.json`**: Configura las redirecciones (`rewrites`) para que todas las rutas de React Router (`/(.*)`) apunten a `/index.html` y no den error 404 al recargar la página.
 2. **`package.json`**: Define los scripts de construcción (`"build": "vite build"`) y las dependencias que Vercel instalará automáticamente.
 3. **`vite.config.js`**: Configuración de Vite para empaquetar el proyecto en la carpeta `dist/`.
 4. **`.env.example`** (referencia de variables de entorno): Indica que en el panel de Vercel se debe configurar la variable de entorno **`VITE_API_URL`** apuntando a la URL pública del Backend en producción.
+
+La URL de despliegue es https://o2601-ecobite.vercel.app/

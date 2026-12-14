@@ -140,3 +140,21 @@ La aplicación quedará disponible en tu navegador en:
   - `GET /api/dashboard/stats` — Métricas generales del dashboard.
   - `GET /api/dashboard/weekly` — Datos semanales de kg rescatados para el gráfico.
   - `GET /api/dashboard/reservations` — Listado de reservas para la tabla.
+
+
+## Mapa de Endpoints (Backend ↔ Frontend)
+
+| Método y Endpoint (Backend) | Función y Servicio (Frontend) | Elemento / Componente que lo usa | Página (`src/pages/`) donde se renderiza |
+| :--- | :--- | :--- | :--- |
+| `POST /api/users/register` | `registerUser()` (`authService.js`) | Formulario de registro | `Register.jsx` (`/registro`) |
+| `POST /api/users/login` | `loginUser()` (`authService.js`) | Formulario de inicio de sesión | `Login.jsx` (`/login`) |
+| `GET /api/users/me` | *(Sin uso actual en frontend)* | — | — |
+| `GET /api/users` | *(Sin uso actual en frontend)* | — | — |
+| `GET /api/restaurants` | `getRestaurants()` (`restaurantService.js`) | `RestaurantCardContainer` / Selector de restaurantes | `Home.jsx` (`/`), `CreateSurpluses.jsx` (`/admin/inventario`) |
+| `GET /api/surpluses` | `getProductos()` (`surplusService.js`) | `ProductCardContainer` | `Home.jsx` (`/`), `Products.jsx` (`/productos`) |
+| `POST /api/surpluses` | `createSurplus()` (`surplusService.js`) | Formulario de creación de excedentes | `CreateSurpluses.jsx` (`/admin/inventario`) |
+| `POST /api/orders` | `createOrders()` (`orderService.js`) | Botón de confirmar reserva / `CheckoutCardContainer` | `Checkout.jsx` (`/pago`) |
+| `PATCH /api/orders/:id/pickup` | *(Sin uso actual en frontend)* | — | — |
+| `GET /api/dashboard/stats` | `getStats()` (`dashboardService.js`) | `StatCardContainer` | `Dashboard.jsx` (`/admin/dashboard`) |
+| `GET /api/dashboard/weekly` | `getWeekly()` (`dashboardService.js`) | `ChartContainer` / `Chart` | `Dashboard.jsx` (`/admin/dashboard`) |
+| `GET /api/dashboard/reservations` | `getReservations()` (`dashboardService.js`) | `ReservationsTableContainer` / `ReservationsTable` | `Dashboard.jsx` (`/admin/dashboard`) |

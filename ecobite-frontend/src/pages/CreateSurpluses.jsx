@@ -3,7 +3,7 @@ import DatePicker, { registerLocale } from "react-datepicker";
 import { es } from "date-fns/locale/es";
 import { format } from "date-fns";
 import "react-datepicker/dist/react-datepicker.css";
-import api from "../services/api";
+import { createSurplus } from "../services/surplusService";
 import { getRestaurants } from "../services/restaurantService";
 import "./CreateSurpluses.css";
 
@@ -135,7 +135,7 @@ function CreateSurpluses() {
 
     setSubmitting(true);
     try {
-      await api.post("/surpluses", payload);
+      await createSurplus(payload);
       setRestaurantId("");
       setName("");
       setFoodType("");
