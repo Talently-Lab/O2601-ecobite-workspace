@@ -52,9 +52,10 @@ export const reservations = async (req, res) => {
 
     try {
 
-        const { status = "RETIRADA" } = req.query;
+        const { status = "ALL" } = req.query;
 
         const validStatuses = [
+            "ALL",
             "RESERVADA",
             "RETIRADA",
             "CANCELADA",
