@@ -123,7 +123,7 @@ function Login() {
           {/* Campo: Correo */}
           <div className="login-form__group">
             <label htmlFor="login-email" className="login-form__label">
-              introduce tu correo
+              introducí tu correo
             </label>
             <div
               className={`login-input-wrapper ${
@@ -184,7 +184,7 @@ function Login() {
             {apiError || "\u00A0"}
           </p>
             <div className="login-register-link" onClick={handleRegisterClick}>
-              <span>¿No tienes cuenta? Registrate aqui</span>
+              <span>¿No tenés cuenta? Registrate aquí</span>
             </div>  
           <div className="login-actions">
             <button

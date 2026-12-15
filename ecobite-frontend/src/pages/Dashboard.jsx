@@ -4,7 +4,7 @@ import ReservationsTableContainer from "../components/sections/AdminDashboard/Re
 function Dashboard() {
     return (
         <>
-            <h1>Soy el contenido del Dashboard</h1>
+
             <StatCardContainer />
             <ChartContainer />
             <ReservationsTableContainer />

@@ -122,7 +122,7 @@ function Checkout() {
             className="checkout-submit-btn"
             disabled={isLoading}
           >
-            {isLoading ? "Procesando…" : "Confirmar pedido"}
+            {isLoading ? "Procesando…" : "Confirmar mi pedido"}
           </button>
 
         </form>

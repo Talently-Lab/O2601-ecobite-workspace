@@ -60,10 +60,10 @@ function CartDrawer() {
               type="button"
               className="cart-drawer__checkout-btn"
               onClick={handleCheckout}
-              aria-label="Ir a checkout"
+              aria-label="Finalizar Compra"
             >
               <i className="fa-solid fa-credit-card" />
-              <span>Checkout</span>
+              <span>Finalizar Compra</span>
             </button>
             
             <button

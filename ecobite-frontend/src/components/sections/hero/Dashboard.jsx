@@ -1,4 +1,4 @@
-import dashboardImage from '../../../assets/dashboard-placeholder.jpg'
+import dashboardImage from '../../../assets/dashboard-placeholder2.jpg'
 import './Dashboard.css'
 
 function Dashboard(){

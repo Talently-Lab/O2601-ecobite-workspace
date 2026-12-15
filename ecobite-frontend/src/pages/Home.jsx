@@ -14,7 +14,7 @@ function Home() {
   return (
     <>
       <Hero />
-      <h1>Soy el contenido del main</h1>
+      
       <RestaurantCardContainer minCards={3} onSelectRestaurant={handleSelectRestaurant} />
 
     </>
