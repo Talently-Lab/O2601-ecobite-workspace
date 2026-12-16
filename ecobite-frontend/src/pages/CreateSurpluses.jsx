@@ -186,7 +186,7 @@ function CreateSurpluses() {
         <form className="create-surpluses__form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label htmlFor="restaurantId">
-              restaurantId <span className="required-mark">*</span>
+              Id Restaurant <span className="required-mark">*</span>
             </label>
             <select
               id="restaurantId"
@@ -208,7 +208,7 @@ function CreateSurpluses() {
 
           <div className="form-group">
             <label htmlFor="name">
-              name <span className="required-mark">*</span>
+              Nombre <span className="required-mark">*</span>
             </label>
             <input
               id="name"
@@ -223,7 +223,7 @@ function CreateSurpluses() {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="foodType">foodType (opcional)</label>
+              <label htmlFor="foodType">Tipo de Comida (opcional)</label>
               <input
                 id="foodType"
                 type="text"
@@ -236,7 +236,7 @@ function CreateSurpluses() {
 
             <div className="form-group">
               <label htmlFor="storageType">
-                storageType <span className="required-mark">*</span>
+                Tipo de Almacenamiento <span className="required-mark">*</span>
               </label>
               <select
                 id="storageType"
@@ -259,7 +259,7 @@ function CreateSurpluses() {
           <div className="form-row">
             <div className="form-group">
               <label>
-                date <span className="required-mark">*</span>
+                Fecha <span className="required-mark">*</span>
               </label>
               <DatePicker
                 selected={date}
@@ -274,7 +274,7 @@ function CreateSurpluses() {
 
             <div className="form-group">
               <label>
-                pickupFrom <span className="required-mark">*</span>
+                Hora de Recogida (Desde) <span className="required-mark">*</span>
               </label>
               <DatePicker
                 selected={pickupFrom}
@@ -296,7 +296,7 @@ function CreateSurpluses() {
 
             <div className="form-group">
               <label>
-                pickupUntil <span className="required-mark">*</span>
+                Hora de Recogida (Hasta) <span className="required-mark">*</span>
               </label>
               <DatePicker
                 selected={pickupUntil}
@@ -320,7 +320,7 @@ function CreateSurpluses() {
           <div className="form-row">
             <div className="form-group">
               <label>
-                expiresAt (Fecha) <span className="required-mark">*</span>
+                Fecha de Expiración <span className="required-mark">*</span>
               </label>
               <DatePicker
                 selected={expiresDate}
@@ -334,7 +334,7 @@ function CreateSurpluses() {
 
             <div className="form-group">
               <label>
-                expiresAt (Hora) <span className="required-mark">*</span>
+                Hora de Expiración <span className="required-mark">*</span>
               </label>
               <DatePicker
                 selected={expiresTime}
@@ -357,7 +357,7 @@ function CreateSurpluses() {
 
           <div className="form-row">
             <div className="form-group">
-              <label>preparedAt (Fecha, opcional)</label>
+              <label>Hora de Preparación (Fecha, opcional)</label>
               <DatePicker
                 selected={preparedDate}
                 onChange={(val) => setPreparedDate(val)}
@@ -370,7 +370,7 @@ function CreateSurpluses() {
             </div>
 
             <div className="form-group">
-              <label>preparedAt (Hora, opcional)</label>
+              <label>Hora de Preparación (Hora, opcional)</label>
               <DatePicker
                 selected={preparedTime}
                 onChange={(val) => setPreparedTime(val)}
@@ -391,7 +391,7 @@ function CreateSurpluses() {
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="quantityAvailable">
-                quantityAvailable <span className="required-mark">*</span>
+                Cantidad Disponible <span className="required-mark">*</span>
               </label>
               <input
                 id="quantityAvailable"
@@ -408,7 +408,7 @@ function CreateSurpluses() {
 
             <div className="form-group">
               <label htmlFor="weightKg">
-                weightKg <span className="required-mark">*</span>
+                Peso (kg) <span className="required-mark">*</span>
               </label>
               <input
                 id="weightKg"
@@ -427,7 +427,7 @@ function CreateSurpluses() {
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="originalPrice">
-                originalPrice <span className="required-mark">*</span>
+                Precio Original <span className="required-mark">*</span>
               </label>
               <input
                 id="originalPrice"
@@ -444,7 +444,7 @@ function CreateSurpluses() {
 
             <div className="form-group">
               <label htmlFor="discountPercentage">
-                discountPercentage <span className="required-mark">*</span>
+                Porcentaje de Descuento <span className="required-mark">*</span>
               </label>
               <select
                 id="discountPercentage"
@@ -466,7 +466,7 @@ function CreateSurpluses() {
 
           <div className="form-group">
             <label htmlFor="imageUrls">
-              imageUrls (opcional, separadas por coma)
+              URLs de Imágenes (opcional, separadas por coma)
             </label>
             <input
               id="imageUrls"
