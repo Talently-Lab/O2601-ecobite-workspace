@@ -19,7 +19,6 @@ function RestaurantCardContainer({ onSelectRestaurant, minCards = 0 }) {
         const list = Array.isArray(data) ? data : (data?.data || []);
         setRestaurants(list);
       } catch (error) {
-        console.error("Error al obtener los restaurants desde la API:", error);
       } finally {
         if (isMounted) {
           setLoading(false);

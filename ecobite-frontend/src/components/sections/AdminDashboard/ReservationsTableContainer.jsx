@@ -16,7 +16,7 @@ function TableContainer() {
         const list = response?.data ?? response;
         setReservations(Array.isArray(list) ? list : []);
       } catch (error) {
-        console.error("Error al cargar reservas:", error);
+
       }
     };
 

@@ -138,7 +138,6 @@ function Register() {
         navigate("/");
       }
     } catch (error) {
-      console.error("Error al registrar / iniciar sesión:", error);
 
       // Si el backend devuelve errores de validación (ej. formato de email), tomamos el mensaje específico
       const validationErrorMsg = error.response?.data?.errors?.[0]?.message;

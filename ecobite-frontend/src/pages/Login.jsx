@@ -66,7 +66,6 @@ function Login() {
         navigate("/");
       }
     } catch (error) {
-      console.error("Error al iniciar sesión:", error);
 
       // Si el backend devuelve errores de validación (400), tomamos el mensaje específico
       const validationErrorMsg = error.response?.data?.errors?.[0]?.message;

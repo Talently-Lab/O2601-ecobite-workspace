@@ -25,7 +25,6 @@ export const createOrders = async (items = []) => {
   const fulfilled = results
     .filter((r) => r.status === "fulfilled")
     .map((r) => {
-      console.log("✅ Respuesta del backend:", r.value.data);
       return r.value.data;
     });
 

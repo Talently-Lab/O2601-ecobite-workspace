@@ -30,7 +30,6 @@ function Checkout() {
       const { fulfilled, rejected } = await createOrders(items);
 
       if (rejected.length > 0) {
-        console.error("Órdenes con error:", rejected);
         // Muestra los mensajes del backend, uno por línea si hay varios
         const messages = [...new Set(rejected.map((r) => r.message))];
         setError(messages.join(" / "));
@@ -39,7 +38,6 @@ function Checkout() {
       }
 
       // Al menos una orden fue exitosa
-      console.log("Órdenes creadas:", fulfilled);
       const codes = fulfilled
         .map((res) => res?.data?.pickupCode ?? res?.pickupCode)
         .filter(Boolean);
@@ -52,7 +50,6 @@ function Checkout() {
       clearCart();
       setSuccess(true);
     } catch (err) {
-      console.error("Error inesperado al crear órdenes:", err);
       setError("Ocurrió un error inesperado. Por favor intentá de nuevo.");
     } finally {
       setIsLoading(false);

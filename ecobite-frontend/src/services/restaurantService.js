@@ -5,7 +5,6 @@ export const getRestaurants = async (params = {}) => {
     const response = await api.get("/restaurants", { params });
     return response.data;
   } catch (error) {
-    console.error("Error al obtener los restaurants:", error);
     throw error;
   }
 };
@@ -16,7 +15,6 @@ export const getRestaurantById = async (id) => {
     const response = await api.get(`/restaurants/${id}`);
     return response.data;
   } catch (error) {
-    console.error(`Error al obtener el restaurant con ID ${id}:`, error);
     throw error;
   }
 };

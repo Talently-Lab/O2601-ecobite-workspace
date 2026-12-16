@@ -12,9 +12,7 @@ function StatCardContainer() {
       try {
         const response = await getStats();
         setStats(response?.data ?? response);
-      } catch (error) {
-        console.error("Error al cargar estadísticas:", error);
-      }
+      } catch (error) {}
     };
 
     fetchStats();

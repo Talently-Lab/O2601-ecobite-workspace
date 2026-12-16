@@ -55,7 +55,6 @@ function CreateSurpluses() {
           : res?.data ?? res?.restaurants ?? [];
         setRestaurants(list);
       } catch (error) {
-        console.error("Error al cargar restaurantes:", error);
       }
     };
 

@@ -7,7 +7,6 @@ function Home() {
   const navigate = useNavigate();
 
   const handleSelectRestaurant = (id, name) => {
-    console.log("Restaurant seleccionado ID:", id, "Nombre:", name);
     navigate("/productos", { state: { restaurantName: name } });
   };
 

@@ -5,7 +5,6 @@ export const getWeekly = async (params = {}) => {
     const response = await api.get("/dashboard/weekly", { params });
     return response.data;
   } catch (error) {
-    console.error("Error al obtener datos de la semana:", error);
     throw error;
   }
 };
@@ -15,7 +14,6 @@ export const getStats = async (params = {}) => {
     const response = await api.get("/dashboard/stats", { params });
     return response.data;
   } catch (error) {
-    console.error("Error al obtener estadísticas:", error);
     throw error;
   }
 };
@@ -37,13 +35,10 @@ export const getReservations = async (params = {}) => {
       .map(([status, count]) => `${count} ${status}`)
       .join("; ");
 
-    console.log(
-      `${reservations.length} reservations total${breakdown ? `: ${breakdown}` : ""}`
-    );
+
 
     return response.data;
   } catch (error) {
-    console.error("Error al obtener reservas:", error);
     throw error;
   }
 };

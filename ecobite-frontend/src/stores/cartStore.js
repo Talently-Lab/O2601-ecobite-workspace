@@ -58,7 +58,6 @@ export const useCartStore = create(
         }
 
         set({ items: updatedItems });
-        logCartToConsole(updatedItems);
       },
 
       // Actualizar cantidad de un producto específico
@@ -73,7 +72,6 @@ export const useCartStore = create(
         });
 
         set({ items: updatedItems });
-        logCartToConsole(updatedItems);
       },
 
       // Eliminar un producto del carrito
@@ -82,13 +80,11 @@ export const useCartStore = create(
           (item) => item.idProducto !== idProducto
         );
         set({ items: updatedItems });
-        logCartToConsole(updatedItems);
       },
 
       // Vaciar todo el carrito
       clearCart: () => {
         set({ items: [] });
-        logCartToConsole([]);
       },
     }),
     {

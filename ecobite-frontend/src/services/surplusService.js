@@ -5,7 +5,6 @@ export const getProductos = async (params = {}) => {
     const response = await api.get("/surpluses", { params });
     return response.data;
   } catch (error) {
-    console.error("Error al obtener los productos:", error);
     throw error;
   }
 };
@@ -16,7 +15,6 @@ export const getProductoById = async (id) => {
     const response = await api.get(`/surpluses/${id}`);
     return response.data;
   } catch (error) {
-    console.error(`Error al obtener el producto con ID ${id}:`, error);
     throw error;
   }
 };
@@ -26,7 +24,6 @@ export const createSurplus = async (surplusData) => {
     const response = await api.post("/surpluses", surplusData);
     return response.data;
   } catch (error) {
-    console.error("Error al crear el excedente:", error);
     throw error;
   }
 };

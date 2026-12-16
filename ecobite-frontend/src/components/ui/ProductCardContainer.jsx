@@ -19,7 +19,6 @@ function ProductCardContainer({ onSelectProduct, onAddToCart, minCards = 0, para
         const list = Array.isArray(data) ? data : (data?.data || []);
         setProducts(list);
       } catch (error) {
-        console.error("Error al obtener los productos desde la API:", error);
       } finally {
         if (isMounted) {
           setLoading(false);
