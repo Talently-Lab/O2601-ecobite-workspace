@@ -1,5 +1,6 @@
 import React from "react";
 import "./RestaurantCard.css";
+import copywrittingMkt from "../../constants/CopywrittingMkt.js";
 
 function RestaurantCard({ restaurant = {}, onSelect }) {
   const {
@@ -50,7 +51,7 @@ function RestaurantCard({ restaurant = {}, onSelect }) {
           />
         ) : (
           <div className="restaurant-card__image-placeholder">
-            <span>Foto no disponible</span>
+            <span>{copywrittingMkt.restaurantCardNoImage}</span>
           </div>
         )}
       </div>
