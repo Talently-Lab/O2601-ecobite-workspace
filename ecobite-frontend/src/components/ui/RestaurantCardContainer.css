@@ -5,12 +5,10 @@
 }
 
 .restaurant-card-container__grid {
-  /* Flexbox con wrap natural */
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 200px);
+  justify-content: space-around;
   gap: 20px;
-  justify-content: flex-start;
   align-items: stretch;
 }
 
@@ -19,4 +17,63 @@
   padding: 32px;
   font-family: var(--font-main);
   color: var(--c-text-muted);
+}
+
+.restaurant-card-container__carousel-wrapper {
+  position: relative;
+}
+
+.restaurant-card-container__nav-btn {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .restaurant-card-container__nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 1px solid var(--c-border);
+    background-color: var(--c-bg);
+    color: var(--c-text);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    opacity: 0.9;
+  }
+
+  .restaurant-card-container__nav-btn--prev {
+    left: -18px;
+  }
+
+  .restaurant-card-container__nav-btn--next {
+    right: -18px;
+  }
+
+  .restaurant-card-container__grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .restaurant-card-container__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .restaurant-card-container__grid > * {
+    flex: 0 0 75vw;
+    scroll-snap-align: start;
+  }
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
 import { getProductos } from "../../services/surplusService";
 import "./ProductCardContainer.css";
@@ -6,6 +6,16 @@ import "./ProductCardContainer.css";
 function ProductCardContainer({ onSelectProduct, onAddToCart, minCards = 0, params = {}, restaurantName = "" }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const gridRef = useRef(null);
+
+  const handleScroll = (direction) => {
+    const container = gridRef.current;
+    if (!container) return;
+    const firstCard = container.firstElementChild;
+    const gap = parseFloat(getComputedStyle(container).gap) || 20;
+    const step = (firstCard ? firstCard.getBoundingClientRect().width : container.clientWidth * 0.75) + gap;
+    container.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -75,8 +85,26 @@ function ProductCardContainer({ onSelectProduct, onAddToCart, minCards = 0, para
           No se encontraron productos disponibles.
         </div>
       ) : (
-        <div className="product-card-container__grid">
-          {cards}
+        <div className="product-card-container__carousel-wrapper">
+          <button
+            type="button"
+            className="product-card-container__nav-btn product-card-container__nav-btn--prev"
+            onClick={() => handleScroll(-1)}
+            aria-label="Anterior"
+          >
+            &lt;
+          </button>
+          <div className="product-card-container__grid" ref={gridRef}>
+            {cards}
+          </div>
+          <button
+            type="button"
+            className="product-card-container__nav-btn product-card-container__nav-btn--next"
+            onClick={() => handleScroll(1)}
+            aria-label="Siguiente"
+          >
+            &gt;
+          </button>
         </div>
       )}
     </section>

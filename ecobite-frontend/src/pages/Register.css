@@ -145,6 +145,7 @@
   font-family: var(--font-main, sans-serif);
   font-size: 1rem;
   cursor: pointer;
+  border-radius: var(--radius-sm);
 }
 
 .register-button:hover {

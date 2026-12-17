@@ -3,7 +3,7 @@
   margin-inline: auto;
   max-height: 224px;
 
-  background: linear-gradient(to bottom, var(--c-surface-alt) 0%, #4e4e4e 100%);
+  background: linear-gradient(to bottom, var(--c-surface-alt) 0%, var(--c-primary-dark) 100%);
   border-radius: var(--radius-md);
   padding: 16px 8px;
   box-sizing: border-box;
@@ -22,6 +22,7 @@
 }
 
 .hero_izquierda {
+  padding-left: 30px;
   grid-column: 1;
   grid-row: 1;
   overflow: hidden;

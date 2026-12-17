@@ -7,7 +7,6 @@ function Products({ restaurantName: propRestaurantName }) {
 
     return (
         <>
-            <h1>{restaurantName ? `Productos de ${restaurantName}` : "Soy el contenido del Products"}</h1>
             <ProductCardContainer minCards={restaurantName ? 0 : 1} restaurantName={restaurantName} />
         </>
     );

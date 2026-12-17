@@ -84,7 +84,7 @@
   background-color: #FEF7FF;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding: 0 20px;
   box-sizing: border-box;
 }
@@ -117,6 +117,20 @@
   padding: 20px;
 }
 
+.cart-drawer__checkout-btn {
+  background-color: var(--c-primary);
+  color: #ffffff;
+  border: none;
+  padding: 8px 8px;
+  font-family: var(--font-main, sans-serif);
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px; 
+}
 /* Mobile: ocupa toda la pantalla y no existe backdrop */
 @media (max-width: 768px) {
   .cart-drawer__backdrop {
