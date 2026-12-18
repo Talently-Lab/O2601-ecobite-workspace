@@ -5,6 +5,7 @@ import morgan from "morgan";
 
 import healthRoutes from "./routes/health.routes.js";
 import apiRoutes from "./api.routes.js";
+import { errorHandler } from "./middlewares/error.middleware.js";
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +16,15 @@ const __dirname = path.dirname(
   fileURLToPath(import.meta.url)
 );
 
+// Middlewares
+app.use(morgan("dev"));
+
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "http://localhost:5173"
+}));
+
+app.use(express.json());
+
 // Exponer imágenes estáticas
 app.use(
   "/images",
@@ -22,22 +32,6 @@ app.use(
     path.join(__dirname, "../public/images")
   )
 );
-
-// Middlewares
-app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173"
-}));
-
-app.use(express.json());
-
-// Registro de solicitudes HTTP según el entorno
-if (process.env.NODE_ENV !== "production") {
-  app.use(morgan("dev"));
-} else {
-  app.use(morgan("combined", {
-    skip: (req, res) => res.statusCode < 400
-  }));
-}
 
 // Health check
 app.get("/health", (req, res) => {
@@ -53,4 +47,16 @@ app.use("/health", healthRoutes);
 // Rutas principales de la API
 app.use("/api", apiRoutes);
 
+// Manejo de rutas inexistentes
+app.use((req, res) => {
+  return res.status(404).json({
+    success: false,
+    message: "Ruta no encontrada"
+  });
+});
+
+// Manejo global de errores
+app.use(errorHandler);
+
 export default app;
+
