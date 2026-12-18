@@ -29,7 +29,15 @@ app.use(cors({
 }));
 
 app.use(express.json());
-app.use(morgan("dev"));
+
+// Registro de solicitudes HTTP según el entorno
+if (process.env.NODE_ENV !== "production") {
+  app.use(morgan("dev"));
+} else {
+  app.use(morgan("combined", {
+    skip: (req, res) => res.statusCode < 400
+  }));
+}
 
 // Health check
 app.get("/health", (req, res) => {
