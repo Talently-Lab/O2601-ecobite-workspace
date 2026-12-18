@@ -2,7 +2,7 @@ import React from "react";
 import "./RestaurantCard.css";
 import copywrittingMkt from "../../constants/CopywrittingMkt.js";
 
-function RestaurantCard({ restaurant = {}, onSelect }) {
+function RestaurantCard({ restaurant = {}, fallbackImage = null, onSelect }) {
   const {
     id,
     name = "Nombre del restaurante",
@@ -43,9 +43,9 @@ function RestaurantCard({ restaurant = {}, onSelect }) {
         {!isActive && (
           <span className="restaurant-card__badge-inactive">Inactivo / Cerrado</span>
         )}
-        {imageUrl ? (
+        {imageUrl || fallbackImage ? (
           <img
-            src={imageUrl}
+            src={imageUrl || fallbackImage}
             alt={name}
             className="restaurant-card__image"
           />

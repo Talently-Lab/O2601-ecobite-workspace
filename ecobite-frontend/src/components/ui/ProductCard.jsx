@@ -189,7 +189,8 @@ function ProductCard({ product = {}, onSelect, onAddToCart }) {
           disabled={!isAvailable}
         >
           <i className="g"></i>
-          <span>Agregar al carrito</span>
+          <span className="product-card__add-text-desktop">Agregar al carrito</span>
+          <span className="product-card__add-text-mobile">Agregar</span>
         </button>
       </footer>
     </article>

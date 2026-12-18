@@ -1,21 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import RestaurantCard from "./RestaurantCard";
 import { getRestaurants } from "../../services/restaurantService";
+import RESTAURANT_IMAGES from "../../constants/restaurantImages";
 import "./RestaurantCardContainer.css";
 
 function RestaurantCardContainer({ onSelectRestaurant, minCards = 0 }) {
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
-  const gridRef = useRef(null);
-
-  const handleScroll = (direction) => {
-    const container = gridRef.current;
-    if (!container) return;
-    const firstCard = container.firstElementChild;
-    const gap = parseFloat(getComputedStyle(container).gap) || 20;
-    const step = (firstCard ? firstCard.getBoundingClientRect().width : container.clientWidth * 0.75) + gap;
-    container.scrollBy({ left: direction * step, behavior: "smooth" });
-  };
 
   useEffect(() => {
     let isMounted = true;
@@ -56,6 +47,7 @@ function RestaurantCardContainer({ onSelectRestaurant, minCards = 0 }) {
       <RestaurantCard
         key={restaurantData?.id || `fallback-card-${i}`}
         restaurant={restaurantData} // Si es undefined, RestaurantCard usa automáticamente sus defaults
+        fallbackImage={RESTAURANT_IMAGES[i % RESTAURANT_IMAGES.length]}
         onSelect={onSelectRestaurant}
       />
     );
@@ -72,26 +64,8 @@ function RestaurantCardContainer({ onSelectRestaurant, minCards = 0 }) {
           No se encontraron restaurantes.
         </div>
       ) : (
-        <div className="restaurant-card-container__carousel-wrapper">
-          <button
-            type="button"
-            className="restaurant-card-container__nav-btn restaurant-card-container__nav-btn--prev"
-            onClick={() => handleScroll(-1)}
-            aria-label="Anterior"
-          >
-            &lt;
-          </button>
-          <div className="restaurant-card-container__grid" ref={gridRef}>
-            {cards}
-          </div>
-          <button
-            type="button"
-            className="restaurant-card-container__nav-btn restaurant-card-container__nav-btn--next"
-            onClick={() => handleScroll(1)}
-            aria-label="Siguiente"
-          >
-            &gt;
-          </button>
+        <div className="restaurant-card-container__grid">
+          {cards}
         </div>
       )}
     </section>

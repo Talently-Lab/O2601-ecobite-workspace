@@ -1,12 +1,15 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useUiStore } from "../../stores/uiStore";
+import { useCartStore, formatCartTotal } from "../../stores/cartStore";
 import CartCard from "./CartCard";
 import "./CartCardContainer.css";
 
 function CartCardContainer({ items = [], onUpdateQuantity, onRemove }) {
   const navigate = useNavigate();
   const closeCartDrawer = useUiStore((state) => state.closeCartDrawer);
+  const getTotal = useCartStore((state) => state.getTotal);
+  const formattedTotal = formatCartTotal(getTotal());
 
   const handleGoToProducts = () => {
     closeCartDrawer();
@@ -30,6 +33,9 @@ function CartCardContainer({ items = [], onUpdateQuantity, onRemove }) {
 
   return (
     <div className="cart-card-container">
+      <div className="cart-card-container__header">
+        Total: ${formattedTotal}
+      </div>
       {items.map((item, index) => (
         <CartCard
           key={item.idProducto || item.id || `cart-item-${index}`}

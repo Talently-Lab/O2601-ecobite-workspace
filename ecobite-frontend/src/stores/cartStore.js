@@ -86,9 +86,28 @@ export const useCartStore = create(
       clearCart: () => {
         set({ items: [] });
       },
+
+      // Calcular el total del carrito
+      getTotal: () => {
+        return get().items.reduce(
+          (acc, item) =>
+            acc + Number(item.rescuePrice ?? item.precioRescate ?? 0) * item.quantity,
+          0
+        );
+      },
     }),
     {
       name: "cart-storage", // Clave en localStorage
     }
   )
 );
+
+export const formatCartTotal = (amount) => {
+  const num = Number(amount) || 0;
+  return Number.isInteger(num)
+    ? num.toLocaleString("en-US")
+    : num.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+};

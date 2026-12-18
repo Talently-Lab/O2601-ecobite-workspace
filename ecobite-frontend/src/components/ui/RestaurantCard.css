@@ -138,3 +138,64 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+@media (max-width: 768px) {
+  .restaurant-card {
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    height: 130px;
+    padding: 0;
+    border: 2px solid var(--c-accent);
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "image header"
+      "image body";
+    overflow: hidden;
+  }
+
+  .restaurant-card__image-container {
+    grid-area: image;
+    width: 130px;
+    height: 130px;
+    aspect-ratio: auto;
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+
+  .restaurant-card__header {
+    grid-area: header;
+    margin-bottom: 0;
+    padding: 10px 12px 2px 12px;
+    min-width: 0;
+  }
+
+  .restaurant-card__name {
+    min-height: 0;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .restaurant-card__body {
+    grid-area: body;
+    padding: 2px 12px 10px 12px;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .restaurant-card__address {
+    min-height: calc(0.8rem * 1.3 * 2);
+    -webkit-line-clamp: 2;
+  }
+
+  .restaurant-card__description {
+    min-height: 0;
+    -webkit-line-clamp: 2;
+  }
+}

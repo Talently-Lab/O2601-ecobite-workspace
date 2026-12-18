@@ -1,6 +1,6 @@
 import React from "react";
 import { useUiStore } from "../../stores/uiStore";
-import { useCartStore } from "../../stores/cartStore";
+import { useCartStore, formatCartTotal } from "../../stores/cartStore";
 import { useNavigate } from "react-router-dom";
 import "./CartDrawer.css";
 import { shallow } from "zustand/shallow";
@@ -15,6 +15,14 @@ function CartDrawer() {
   const items = useCartStore(state => state.items);
   const updateQuantity = useCartStore(state => state.updateQuantity);
   const removeItem = useCartStore(state => state.removeItem);
+  const total = useCartStore(state =>
+    state.items.reduce(
+      (acc, item) =>
+        acc + Number(item.rescuePrice ?? item.precioRescate ?? 0) * item.quantity,
+      0
+    )
+  );
+  const formattedTotal = formatCartTotal(total);
   const handleClose = () => useUiStore.getState().closeCartDrawer();
   const navigate = useNavigate();
   const handleCheckout = () => {
@@ -63,7 +71,7 @@ function CartDrawer() {
               aria-label="Finalizar Compra"
             >
               <i className="fa-solid fa-credit-card" />
-              <span>Finalizar Compra</span>
+              <span>Finalizar Compra: ${formattedTotal}</span>
             </button>
             
             <button

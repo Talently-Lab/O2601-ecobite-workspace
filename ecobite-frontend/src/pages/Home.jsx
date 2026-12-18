@@ -13,7 +13,18 @@ function Home() {
   return (
     <>
       <Hero />
-      
+
+      <div className="page-section-header">
+        <h2 className="page-section-header__title">Restaurantes disponibles</h2>
+        <button
+          type="button"
+          className="page-section-header__btn"
+          onClick={() => navigate("/productos")}
+        >
+          Ver productos
+        </button>
+      </div>
+
       <RestaurantCardContainer minCards={3} onSelectRestaurant={handleSelectRestaurant} />
 
     </>
