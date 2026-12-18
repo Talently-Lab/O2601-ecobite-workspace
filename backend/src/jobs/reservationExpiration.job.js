@@ -21,7 +21,10 @@ const runExpirationJob = async () => {
 
         const result = await expireReservations();
 
-        if (result.expiredCount > 0) {
+        if (
+            process.env.NODE_ENV !== "production" &&
+            result.expiredCount > 0
+        ) {
 
             console.log(
                 `[Expiration Job] Reservas vencidas: ${result.expiredCount}`
@@ -52,9 +55,11 @@ export const startReservationExpirationJob = () => {
         return;
     }
 
-    console.log(
-        "[Expiration Job] Iniciado. Revisión cada 60 segundos."
-    );
+    if (process.env.NODE_ENV !== "production") {
+        console.log(
+            "[Expiration Job] Iniciado. Revisión cada 60 segundos."
+        );
+    }
 
     // Primera ejecución al iniciar el servidor
     void runExpirationJob();
