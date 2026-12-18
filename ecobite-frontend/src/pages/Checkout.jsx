@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useCartStore } from "../stores/cartStore";
 import { createOrders } from "../services/orderService";
 import CheckoutCardContainer from "../components/ui/CheckoutCardContainer";
@@ -111,7 +112,14 @@ function Checkout() {
           </div>
 
           {/* Error inline */}
-          {error && <p className="checkout-error">{error}</p>}
+          {error &&
+            (error.toLowerCase().includes("token") ? (
+              <Link to="/login" className="checkout-error">
+                Hacé click aquí para iniciar sesión
+              </Link>
+            ) : (
+              <p className="checkout-error">{error}</p>
+            ))}
 
           {/* Botón submit */}
           <button
