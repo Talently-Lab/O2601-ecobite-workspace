@@ -1,91 +1,126 @@
-# EcoBite — Plataforma de Rescate de Alimentos
+<p align="center">
+  <img src="./ecobite-frontend/src/assets/EcoBite-isologotipoL.svg" alt="EcoBite" width="220">
+</p>
 
-Proyecto colaborativo desarrollado en el marco de **Talently Lab**, mediante una simulación de desarrollo de software en equipo.
+# EcoBite — Plataforma de rescate de alimentos
 
-## Descripción
+EcoBite es una plataforma web FoodTech orientada a reducir el desperdicio alimentario, conectando a restaurantes y comercios gastronómicos con personas interesadas en rescatar alimentos a precios reducidos.
 
-EcoBite es una plataforma web sustentable que busca reducir el desperdicio de alimentos, conectando usuarios con restaurantes y comercios que ofrecen excedentes de comida a precios reducidos.
+Los usuarios pueden descubrir excedentes disponibles, reservar porciones o packs de comida y retirarlos directamente en el establecimiento mediante un código de reserva, sin servicio de delivery.
 
-Los usuarios podrán consultar las ofertas disponibles, reservar packs de comida y retirarlos directamente en el establecimiento mediante un código de reserva.
+El proyecto fue desarrollado en el marco de **Talently Lab**, a través de una simulación profesional de ocho semanas que integró desarrollo de software, diseño, análisis de datos, marketing, gestión de producto y control de calidad.
 
-**Modalidad:** Rescate de excedentes (sin delivery).
+## Demo
 
+- **[Explorar EcoBite](https://o2601-ecobite.vercel.app/)** — Aplicación web.
+- [API REST](https://o2601-ecobite-workspace.onrender.com/api/surpluses) — Catálogo público de excedentes.
+- [Estado del servidor](https://o2601-ecobite-workspace.onrender.com/health) — Health check.
 
-**Métrica principal de impacto:** Kilogramos de comida rescatada.
+El entorno de demostración utiliza datos ficticios. La primera solicitud puede demorar debido al alojamiento gratuito del backend.
 
-## Objetivo del MVP
+## Funcionalidades del MVP
 
-Desarrollar una plataforma web responsive que permita:
+### Experiencia del usuario
 
-- Registro e inicio de sesión de usuarios.
-- Visualización de restaurantes y packs de comida disponibles.
-- Reserva de alimentos mediante un checkout simulado.
-- Retiro de pedidos en el establecimiento mediante un código.
-- Gestión de restaurantes y ofertas desde el rol administrador.
-- Visualización de métricas de impacto ambiental.
+- Registro e inicio de sesión.
+- Consulta de restaurantes y excedentes alimentarios con imágenes, precios, descuentos y horarios de retiro.
+- Carrito y flujo de reserva con checkout simulado.
+- Generación de un código de reserva para el retiro en el establecimiento.
+- Interfaz web adaptable a distintos dispositivos.
+
+### Administración y lógica de negocio
+
+- Autenticación mediante JWT y autorización por roles.
+- Creación de excedentes desde el panel administrativo.
+- Control de disponibilidad, stock y vencimientos.
+- Gestión de reservas y procesamiento automático de reservas vencidas.
+- Confirmación de retiros mediante la API.
+- Dashboard administrativo con indicadores de impacto y listado de reservas.
+
+## Impacto ambiental
+
+La principal métrica de EcoBite es la cantidad de **kilogramos de comida rescatada**. El dashboard integra indicadores que permiten analizar la actividad de la plataforma:
+
+- Kilogramos de alimentos rescatados.
+- Emisiones de CO₂ equivalente evitadas (estimación).
+- Reservas y tasa de retiro.
+- Ingresos y evolución semanal de los alimentos rescatados.
+
+Los indicadores de impacto e ingresos se calculan sobre las reservas con retiro confirmado.
 
 ## Stack tecnológico
 
 | Área | Tecnologías |
-|---|---|
-| Frontend | React + Vite |
-| Backend | Node.js + Express |
-| Control de versiones | Git + GitHub |
+| --- | --- |
+| Frontend | React, Vite, React Router, Zustand, Axios, CSS |
+| Backend | Node.js, Express, JavaScript |
+| Base de datos | PostgreSQL, Prisma ORM |
+| Autenticación y validaciones | JWT, bcryptjs, Joi |
+| Desarrollo local | Docker, Docker Compose |
+| Despliegue | Vercel, Render, Supabase |
+| QA y pruebas de API | Postman, DBeaver, testing manual |
+| Control de versiones | Git, GitHub |
 | Gestión del proyecto | Trello |
 
-*Las tecnologías y herramientas pueden actualizarse según las decisiones del equipo.*
+## Arquitectura
+
+La aplicación utiliza una arquitectura cliente-servidor. El frontend consume una API REST desarrollada con Express, mientras que Prisma gestiona la persistencia en PostgreSQL.
+
+```text
+Frontend                 Backend                  Base de datos
+React + Vite   ──HTTPS──► Node.js + Express ──Prisma──► PostgreSQL
+Vercel                   Render                   Supabase
+```
 
 ## Estructura del repositorio
 
 ```text
 O2601-ecobite-workspace/
-│
-├── ecobite-frontend/       # Aplicación web
-│
-├── backend/                # API REST
-│   └── src/
-│
-├── docs/                   # Documentación
-│   ├── api/                # Documentación de API
-│   ├── pm/                 # Gestión del proyecto
-│   └── qa/                 # Testing y calidad
-│
-├── product_y_growth/       # Producto y crecimiento
-│   ├── data/               # Análisis de datos
-│   ├── design/             # Diseño gráfico
-│   └── marketing/          # Estrategia de marketing
-│
-├── .gitignore
+├── ecobite-frontend/      # Aplicación web
+├── backend/               # API REST, lógica de negocio y persistencia
+├── docs/                  # Documentación y modelo de datos
+│   ├── api/
+│   ├── pm/
+│   └── qa/
+├── product_y_growth/      # Producto y crecimiento
+│   ├── data/
+│   ├── design/
+│   └── marketing/
 └── README.md
 ```
 
-## 👥 Equipo de desarrollo
+## Ejecución local
+
+Requisitos: Git, Node.js 22 (22.12 o superior), npm y Docker con Docker Compose.
+
+```bash
+git clone https://github.com/Talently-Lab/O2601-ecobite-workspace.git
+cd O2601-ecobite-workspace
+```
+
+Para configurar la base de datos, las variables de entorno e iniciar los servicios, consultar la documentación de cada módulo:
+
+| Módulo | Documentación | URL local |
+| --- | --- | --- |
+| Backend | [Instalación y documentación de la API](./backend/README.md) | http://localhost:3000 |
+| Frontend | [Instalación y documentación de la aplicación](./ecobite-frontend/README.md) | http://localhost:5173 |
+| Base de datos | [Diagrama entidad-relación](./docs/DER-EcoBite.png) | — |
+
+## Equipo
 
 | Integrante | Rol |
-|---|---|
+| --- | --- |
 | Kaiane Jesabel Díaz Velázquez | Project Manager |
 | Mireya Daniela Rios Valencia | Backend Developer — Node.js |
 | Claudio Caicedo | Frontend Developer — React |
 | Alberto Hueraman Mena | Diseñador UX/UI |
-| Sofía Rozada | Diseñadora Gráfica |
+| Lucia | Diseñadora Gráfica |
 | Juan Andres Burgos | Data Analyst |
-| Mercado Diego | QA Tester Manual |
+| Pilar | Marketing |
 | Marina García | QA Tester Manual |
 
-## Flujo de trabajo con Git
+## Acerca del proyecto
 
-El repositorio utiliza las siguientes ramas:
+EcoBite refleja el trabajo colaborativo de un equipo multidisciplinario que llevó una idea de producto desde su definición hasta el desarrollo, las pruebas y el despliegue de un MVP web con una propuesta de valor ambiental.
 
-- `main`: versión estable del proyecto.
-- `dev`: rama de integración del desarrollo.
-- `feat/*`: ramas destinadas al desarrollo de tareas o funcionalidades.
-
-Los cambios se realizan en ramas independientes y se integran a `dev` mediante Pull Requests.
-
-## 📚 Documentación
-
-La documentación técnica y funcional del proyecto se organizará dentro de la carpeta `docs/`.
-
-## 📄 Proyecto académico
-
-Proyecto de simulación profesional impulsado por **Talently Lab**, orientado al aprendizaje colaborativo, el desarrollo de habilidades técnicas y la construcción de experiencia práctica.
+**Proyecto desarrollado para Talently Lab — 2026.**
